@@ -29,6 +29,7 @@ const rsvpRouter = require("./routes/RSVP")
 app.use("/rsvp", rsvpRouter)
 
 app.use('/applications', require('./routes/Applications'));
+app.use('/email-jobs', require('./routes/EmailJobs'));
 
 // Connecting to MongoDB 
 const mongoose = require('mongoose')
@@ -40,6 +41,7 @@ mongoose.connect(process.env.DB_URI)
         await require('./models/Users').init();
         const applicationIndexes = await mongoose.connection.db.collection('applications').indexes();
         if (!applicationIndexes.some(index => index.name === 'one_application_per_user_season' && index.unique)) throw new Error('Run prepare-applications first.');
+        await require('./emails/jobs').prepareEmailJobs(mongoose.connection.db);
         console.log(`DB Connected (${mongoose.connection.db.databaseName})!`);
         const server = app.listen(port, () => console.log(`Server is running on port ${port}`));
         server.on('error', async (error) => {

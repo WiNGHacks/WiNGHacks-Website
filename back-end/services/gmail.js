@@ -55,18 +55,25 @@ function createGmailMailer({ env = process.env, fetchImpl = fetch } = {}) {
             disableFileAccess: true,
             disableUrlAccess: true,
         }).compile().build();
-        const response = await fetchImpl('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+        let response, data;
+        try {
+        response = await fetchImpl('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
             method: 'POST',
             headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
             body: JSON.stringify({ raw: mime.toString('base64url') }),
             signal: AbortSignal.timeout(15000),
         });
-        const data = await response.json();
+        data = await response.json();
+        } catch (error) {
+            error.deliveryUncertain = true;
+            throw error;
+        }
         if (!response.ok) {
             if (response.status === 401) { accessToken = undefined; expiresAt = 0; }
             const error = new Error(`Gmail API could not send email (HTTP ${response.status}).`);
             error.code = 'GMAIL_SEND_FAILED';
             error.responseCode = response.status;
+            error.deliveryUncertain = response.status >= 500;
             throw error;
         }
         return { messageId: data.id };

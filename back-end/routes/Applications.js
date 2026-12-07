@@ -2,10 +2,12 @@ const express = require('express');
 const mongoose = require('mongoose');
 const { ObjectId } = require('mongodb');
 const { createHash } = require('node:crypto');
+const { scheduleEmail } = require('../emails/jobs');
 const { requireAuth, requireAdmin, requirePortalAccess } = require('../middleware/auth');
 const { fields, season, statuses, maxResumeBytes, validateAnswers, publicApplication } = require('../applications/definition');
 const profileStatus = { pending: 'Applied', in_review: 'Applied', accepted: 'Accepted', waitlisted: 'Waitlisted', rejected: 'Rejected' };
 const fail = (status, message, extra = {}) => Object.assign(new Error(message), { status, ...extra });
+const defaultDecisionReleaseAt = '2027-02-01T18:00:00.000Z';
 function createApplicationRouter({ db = () => mongoose.connection.db, authenticate = requireAuth, authorizePortal = requirePortalAccess, authorizeAdmin = requireAdmin, startSession = () => mongoose.connection.startSession() } = {}) {
   const router = express.Router();
   const apps = () => db().collection('applications');
@@ -58,13 +60,26 @@ function createApplicationRouter({ db = () => mongoose.connection.db, authentica
         status: result.deletedAt || result.state === 'draft' ? 'Not Applied' : profileStatus[result.reviewStatus],
         ...(set.state === 'draft' || set.deletedAt || set.reviewStatus && set.reviewStatus !== 'accepted' ? { acceptedRSVP: 'n/a' } : {}),
       } }, { session });
+      if (type === 'submitted') await scheduleEmail(db(), {
+        kind: 'application_received', to: req.user.email,
+        idempotencyKey: `application-received:${result._id}:${result.revision}`,
+        payload: { firstName: result.answers.firstName, portalUrl: new URL('/portal', process.env.FRONT_END_URL || 'https://winghacks.com').toString() },
+      }, { session });
+      if (type === 'review') await scheduleEmail(db(), {
+        kind: `decision_${result.reviewStatus}`, to: result.email,
+        idempotencyKey: `decision:${result._id}:${result.revision}`,
+        scheduledFor: req.decisionEmailAt,
+        payload: { firstName: result.answers.firstName, portalUrl: new URL('/portal', process.env.FRONT_END_URL || 'https://winghacks.com').toString() },
+      }, { session });
     };
     if (syncProfile) { const session = await startSession(); try { await session.withTransaction(() => run(session), { writeConcern: { w: 'majority' }, readConcern: { level: 'snapshot' } }); } finally { await session.endSession(); } }
     else await run();
     if (!result) await conflict(filter, admin);
     return admin ? adminApplication(result) : publicApplication(result);
   }
-  router.get('/config', wrap(async (_req, res) => res.json({ fields, season, statuses, maxResumeBytes, deadline: process.env.APPLICATION_DEADLINE || null, open: process.env.APPLICATIONS_OPEN !== 'false', agreementVersion: '2027-1', codeOfConductUrl: 'https://static.mlh.io/docs/mlh-code-of-conduct.pdf' })));
+  router.get('/config', wrap(async (_req, res) => {
+    res.json({ fields, season, statuses, maxResumeBytes, decisionReleaseAt: defaultDecisionReleaseAt, deadline: process.env.APPLICATION_DEADLINE || null, open: process.env.APPLICATIONS_OPEN !== 'false', agreementVersion: '2027-1', codeOfConductUrl: 'https://static.mlh.io/docs/mlh-code-of-conduct.pdf' });
+  }));
   router.get('/me', wrap(async (req, res) => res.json(publicApplication(await apps().findOne(owner(req), { projection: { 'resume.data': 0 } })))));
   router.post('/me', wrap(async (req, res) => {
     open(); const filter = owner(req); const now = new Date();
@@ -103,6 +118,10 @@ function createApplicationRouter({ db = () => mongoose.connection.db, authentica
   function filters(req) {
     const f = { season, deletedAt: null, state: req.query.state === 'draft' ? 'draft' : 'submitted' };
     if (statuses.includes(req.query.status)) f.reviewStatus = req.query.status === 'pending' ? { $in: ['pending', 'in_review'] } : req.query.status;
+    if (['todo', 'complete'].includes(req.query.review)) {
+      f.state = 'submitted';
+      f.$and = [{ reviewStatus: { $in: req.query.review === 'todo' ? ['pending', 'in_review'] : ['accepted', 'waitlisted', 'rejected'] } }];
+    }
     if (req.query.q) { const q = String(req.query.q).slice(0, 200).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); f.$or = ['email', 'answers.firstName', 'answers.lastName', 'answers.school'].map(k => ({ [k]: { $regex: q, $options: 'i' } })); }
     return f;
   }
@@ -120,12 +139,30 @@ function createApplicationRouter({ db = () => mongoose.connection.db, authentica
   }));
   router.get('/admin/:id', wrap(async (req, res) => res.json(await adminApplication(await current(idFilter(req))))));
   router.get('/admin/:id/resume', wrap(async (req, res) => download(idFilter(req), res)));
+  router.post('/admin/:id/email', wrap(async (req, res) => {
+    const doc = await current(idFilter(req));
+    if (doc.state !== 'submitted' || doc.deletedAt || !['accepted', 'waitlisted', 'rejected'].includes(doc.reviewStatus)) throw fail(409, 'Save a decision before scheduling its email.');
+    if (version(req) !== doc.revision) await conflict(idFilter(req), true);
+    const scheduledFor = req.body.scheduledFor ? new Date(req.body.scheduledFor) : new Date();
+    if (!Number.isFinite(scheduledFor.getTime())) throw fail(422, 'Choose a valid send time.');
+    const { job } = await scheduleEmail(db(), {
+      kind: `decision_${doc.reviewStatus}`, to: doc.email,
+      idempotencyKey: `decision:${doc._id}:${doc.revision}`,
+      scheduledFor,
+      payload: { firstName: doc.answers.firstName, portalUrl: new URL('/portal', process.env.FRONT_END_URL || 'https://winghacks.com').toString() },
+    });
+    res.json(job);
+  }));
   router.patch('/admin/:id', wrap(async (req, res) => {
     const filter = idFilter(req); const doc = await current(filter); const action = req.body.action;
     const reason = req.body.reason;
     if (typeof reason !== 'string' || !reason.trim() || reason.length > 1000) throw fail(422, 'Provide a reason (up to 1000 characters) for the audit trail.');
     let set; let syncProfile = false;
     if (action === 'review') {
+      const releaseAt = req.body.scheduledFor || defaultDecisionReleaseAt;
+      if (!releaseAt) throw fail(422, 'Save a default release time or choose a time for this decision.');
+      req.decisionEmailAt = new Date(releaseAt);
+      if (!Number.isFinite(req.decisionEmailAt.getTime())) throw fail(422, 'Choose a valid decision email time.');
       if (doc.state !== 'submitted' || doc.deletedAt) throw fail(409, 'Only active submitted applications can be reviewed.');
       const { score, notes, status } = req.body;
       if (!['accepted', 'waitlisted', 'rejected'].includes(status) || !(score === null || Number.isInteger(score) && score >= 1 && score <= 5) || typeof notes !== 'string' || notes.length > 5000) throw fail(422, 'Choose an acceptance, waitlist, or rejection decision and keep notes under 5000 characters.');
@@ -144,6 +181,8 @@ function createApplicationRouter({ db = () => mongoose.connection.db, authentica
       if (doc.deletedAt || doc.state !== 'submitted') throw fail(409, 'Only active submitted applications can be reopened.');
       set = { state: 'draft', reviewStatus: 'pending', submittedAt: null }; syncProfile = true;
     } else throw fail(400, 'Unknown action.');
+    if (action === 'review') set.decisionRevision = version(req) + 1;
+    if (action === 'reopen') set.decisionRevision = null;
     res.json(await change(req, filter, set, action, { admin: true, syncProfile }));
   }));
   router.use((error, _req, res, _next) => res.status(error.type === 'entity.too.large' ? 413 : 400).json({ message: error.type === 'entity.too.large' ? 'PDF must be at most 512 KB.' : 'Invalid request.' }));

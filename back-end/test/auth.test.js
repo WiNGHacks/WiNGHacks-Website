@@ -189,6 +189,8 @@ test('Clerk HTTP integration protects routes and rejects obsolete authentication
         assert.equal((await request(`/users/updateRSVP/${id}`, token, 'PUT', { acceptedRSVP: 'yes' })).status, 410);
         assert.equal((await request('/rsvp/addRsvp', token, 'POST', { userId: id })).status, 410);
         account.admin = true;
+        assert.equal((await request('/users/sendEmail/status', token, 'POST', { email: 'hacker@example.edu', updateStatus: 'Accepted' })).status, 410);
+        assert.equal((await request(`/users/updateStatus/${id}`, token, 'PUT', { status: 'Applied' })).status, 410);
         // This route's handler uses findOne, which is stubbed above.
         assert.equal((await request('/users/findUser', token, 'POST', { email: 'hacker@example.com' })).status, 200);
         for (const [method, path] of [['POST', '/users/login'], ['POST', '/users/signup'],

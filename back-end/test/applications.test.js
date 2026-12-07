@@ -12,6 +12,8 @@ const admin = { _id: new ObjectId(), clerkUserId: 'admin-test', email: 'admin@uf
 before(async () => {
   replica = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
   client = new MongoClient(replica.getUri()); await client.connect(); db = client.db('application_test'); await prepareApplications(db); await db.collection('users').insertMany([{ ...user, status: 'Not Applied' }, { ...admin, firstName: 'Ada', lastName: 'Admin' }]);
+  await require('../emails/jobs').prepareEmailJobs(db);
+  await db.collection('application_settings').insertOne({ _id: season, decisionReleaseAt: new Date('2027-01-01T12:00:00Z') });
   const app = express(); app.use(express.json({ limit: '64kb' }));
   app.use('/applications', createApplicationRouter({ db: () => db, startSession: () => client.startSession(), authenticate: (req,res,next) => {
     if (!req.get('Test-Identity')) return res.status(401).json({});
@@ -46,6 +48,7 @@ test('complete application lifecycle preserves versions, ownership, and transact
   const invalid = await request('/me/resume','PUT',Buffer.from('not a PDF'),'user',{'Content-Type':'application/pdf','X-Application-Revision':String(doc.revision)}); assert.equal(invalid.status,422);
   const submitted = await request('/me/submit','POST',{revision:doc.revision}); assert.equal(submitted.status,200); doc = submitted.data;
   assert.equal((await request('/me/submit','POST',{revision:0})).data.revision,doc.revision);
+  assert.equal(await db.collection('email_jobs').countDocuments({ kind: 'application_received' }), 1);
   assert.equal((await request('/me','PATCH',{revision:doc.revision,answers:validAnswers()})).status,409);
   assert.equal((await db.collection('users').findOne({_id:user._id})).status,'Applied');
   const pendingReopen = await request(`/admin/${doc._id}`,'PATCH',{revision:doc.revision,action:'reopen',reason:'Applicant requested correction before review'},'admin');
@@ -53,9 +56,16 @@ test('complete application lifecycle preserves versions, ownership, and transact
   assert.equal((await db.collection('users').findOne({_id:user._id})).status,'Not Applied');
   const resubmitted = await request('/me/submit','POST',{revision:doc.revision}); assert.equal(resubmitted.status,200); doc=resubmitted.data;
   const review = await request(`/admin/${doc._id}`,'PATCH',{revision:doc.revision,action:'review',status:'accepted',score:5,notes:'Private reviewer note',reason:'Review complete'},'admin'); assert.equal(review.status,200); doc = review.data;
+  const queuedDecision = await db.collection('email_jobs').findOne({ idempotencyKey: `decision:${doc._id}:${doc.revision}` });
+  assert.equal(queuedDecision.kind, 'decision_accepted');
+  assert.equal(queuedDecision.scheduledFor.toISOString(), '2027-02-01T18:00:00.000Z');
   assert.deepEqual(doc.reviews[0].reviewerProfile,{name:'Ada Admin',admin:true});
   assert.deepEqual(doc.audit.find(entry=>entry.type==='review').actorProfile,{name:'Ada Admin',admin:true});
   assert.equal((await db.collection('users').findOne({_id:user._id})).status,'Accepted');
+  const decisionEmail = await request(`/admin/${doc._id}/email`, 'POST', { revision: doc.revision }, 'admin');
+  assert.equal(decisionEmail.status, 200); assert.equal(decisionEmail.data.kind, 'decision_accepted');
+  assert.equal((await request(`/admin/${doc._id}/email`, 'POST', { revision: doc.revision }, 'admin')).data._id, decisionEmail.data._id);
+  assert.equal((await request(`/admin/${doc._id}/email`, 'POST', { revision: doc.revision })).status, 403);
   assert.equal((await request('/me')).data.reviews,undefined);
   const reopen = await request(`/admin/${doc._id}`,'PATCH',{revision:doc.revision,action:'reopen',reason:'Applicant requested correction'},'admin'); assert.equal(reopen.status,200); assert.equal(reopen.data.state,'draft');
   assert.equal((await db.collection('users').findOne({_id:user._id})).status,'Not Applied');

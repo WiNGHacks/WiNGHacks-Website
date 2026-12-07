@@ -1,0 +1,38 @@
+const kinds = new Set([
+  'application_received',
+  'decision_accepted',
+  'decision_waitlisted',
+  'decision_rejected',
+  'rsvp_confirmed',
+  'rsvp_declined',
+  'rsvp_reminder',
+]);
+
+const escapeHtml = value => String(value || '').replace(/[&<>"']/g, character => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[character]));
+
+function renderEmail(kind, payload = {}, { localTesting = false } = {}) {
+  if (!kinds.has(kind)) throw new Error('Unknown email kind.');
+  const firstName = String(payload.firstName || 'Hacker').trim().slice(0, 100);
+  let portalUrl = String(payload.portalUrl || 'https://winghacks.com/portal');
+  try {
+    const parsed = new URL(portalUrl);
+    const production = parsed.protocol === 'https:' && ['winghacks.com', 'www.winghacks.com'].includes(parsed.hostname);
+    const development = localTesting && parsed.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(parsed.hostname);
+    if ((!production && !development) || parsed.username || parsed.password) throw new Error();
+    portalUrl = parsed.toString();
+  } catch { portalUrl = 'https://winghacks.com/portal'; }
+  const content = [
+    `${localTesting ? `[Local test: ${kind}] ` : ''}Your WiNGHacks application update`,
+    'There is an update to your WiNGHacks application. Sign in and select View my application to see the details and any next steps.',
+  ];
+  const destination = new URL(portalUrl);
+  destination.searchParams.set('tab', 'application');
+  portalUrl = destination.toString();
+  const text = `Hi ${firstName},\n\n${content[1]}\n\nHacker portal: ${portalUrl}\n\nQuestions? Email uf.winghacks@gmail.com.\n\nThe WiNGHacks Team`;
+  const html = `<!doctype html><html><body style="margin:0;background:#f7f7e5;color:#203628;font-family:Arial,sans-serif"><div style="max-width:600px;margin:auto;padding:32px 20px"><div style="background:#fffefb;border:1px solid #dce7c7;border-radius:20px;padding:32px"><h1 style="font-size:26px;margin:0 0 20px">${escapeHtml(content[0])}</h1><p>Hi ${escapeHtml(firstName)},</p><p style="line-height:1.6">${escapeHtml(content[1])}</p><p style="margin:28px 0"><a href="${escapeHtml(portalUrl)}" style="background:#294c39;color:white;text-decoration:none;padding:12px 18px;border-radius:999px;font-weight:bold">Open hacker portal</a></p><p style="line-height:1.6">Questions? Email <a href="mailto:uf.winghacks@gmail.com">uf.winghacks@gmail.com</a>.</p><p>With care,<br>The WiNGHacks Team</p></div></div></body></html>`;
+  return { subject: content[0], text, html };
+}
+
+module.exports = { kinds, renderEmail };
