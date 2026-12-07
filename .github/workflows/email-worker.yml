@@ -3,7 +3,7 @@ name: Send queued emails
 on:
   schedule:
     # Offset from the top of the hour to reduce scheduling contention.
-    - cron: '7,17,27,37,47,57 * * * *'
+    - cron: '*/10 * * * *'
   workflow_dispatch:
 
 permissions:
