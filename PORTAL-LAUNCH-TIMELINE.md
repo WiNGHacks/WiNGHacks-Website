@@ -7,7 +7,7 @@ By launch, hackers should be able to create an account, complete their applicati
 
 The form, saved drafts, and organizer review page already exist locally. The remaining work is to test and improve them, finish emails and attendance confirmation, and get everything working on the live site.
 
-On November 19, four frontend tests were failing. All 28 backend tests passed, and the frontend build worked. We need every test to pass before launch, including any new tests we add.
+Historical target dates below are planning references. For current launch configuration use APPLICATIONS.md, and for email operation use EMAIL-JOBS.md. Run the test suites before release rather than relying on historical test totals.
 
 ## Stanley — Team setup and launch
 
@@ -79,7 +79,7 @@ Make sure organizers can review applications and communicate with hackers.
 - [ ] **By Nov 22: fix the organizer test.** Fix the failing `AdminApplications.test.js` case. Set up the organizer and data correctly in the test, wait for the list to load, and check that unsaved review edits are preserved.
 - [ ] **By Nov 25: test the review page.** Check search, filters, multiple pages, CSV downloads, resumes, notes, scores, and average scores. Test two reviewers editing the same application. Confirm decisions appear correctly in the hacker portal.
 - [ ] **By Nov 25: write the emails.** Prepare application-received, accepted, waitlisted, rejected, and attendance-confirmed messages. Include the correct year, portal link, contact email, and deadline. Add plain-text versions and show previews to Stanley.
-- [ ] **By Nov 29: connect email buttons.** Use Giuliana's endpoints to send and retry emails. Show whether each message is waiting, sent, or failed. Agree with Stanley on whether decisions send immediately or need a separate Send action. Check that the old SendResults page cannot accidentally send a second copy.
+- [ ] **Verify decision emails.** Submit decision now queues the email automatically. Confirm the release date, delivery, and failure recovery. The legacy SendResults page and direct-send endpoints have been retired.
 - [ ] **By Nov 29: finish the attendance form.** Confirm questions with Stanley and add missing fields with Giuliana. Let accepted hackers confirm or decline, see their saved response, and see the deadline. Work with Ivette to add it to the portal.
 - [ ] **By Nov 29: show attendance to organizers.** Make it easy to find accepted hackers who have not replied, those who confirmed, and those who declined. Provide a list, filter, or download organizers can use for planning.
 - [ ] **By Nov 30: test emails and attendance together.** Use team-controlled inboxes. Check formatting, links, duplicate prevention, retries, saved attendance responses, and access restrictions. Write short instructions for the organizers using these features.

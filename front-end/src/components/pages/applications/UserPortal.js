@@ -84,8 +84,11 @@ export function timelineStep(user) {
   return user.status === "Not Applied" ? 0 : -1;
 }
 
-function Information({ user, state, openApplication }) {
-  const currentStep = timelineStep(user);
+function Information({ user, openApplication }) {
+  const decisionReleased = ['Accepted', 'Waitlisted', 'Rejected'].includes(user.status);
+  // All outcomes share the same visible milestone so progress cannot reveal
+  // acceptance before the hacker opens the Application tab.
+  const currentStep = decisionReleased ? 2 : timelineStep(user);
   const milestones = [
     ["Application", "Complete your hacker application when applications open."],
     [
@@ -94,15 +97,11 @@ function Information({ user, state, openApplication }) {
     ],
     [
       "Decision released",
-      "Find your acceptance, waitlist, or decision in your portal and account email.",
+      "View application updates in the Application tab.",
     ],
     [
       "Confirm attendance",
-      user.acceptedRSVP === "yes"
-        ? "Your attendance is confirmed. We can’t wait to see you!"
-        : user.acceptedRSVP === "no"
-          ? "You’ve declined your offer. Thank you for letting us know."
-          : "If accepted, complete your RSVP to confirm whether you’ll attend.",
+      "Attendance information will be available in the Application tab.",
     ],
     ["Event day", "Meet your fellow hackers and bring your ideas to life."],
   ];
@@ -112,7 +111,7 @@ function Information({ user, state, openApplication }) {
         <div>
           <h1>Welcome to the meadow, {user.firstName || "hacker"}.</h1>
           <button className="portal-button" onClick={openApplication}>
-            View my application <FiFileText aria-hidden="true" />
+            {decisionReleased ? 'View decision' : 'View my application'} <FiFileText aria-hidden="true" />
           </button>
         </div>
         <img className="portal-welcome-flower" src={flower} alt="" />
@@ -157,10 +156,8 @@ function Information({ user, state, openApplication }) {
                   <span className="portal-date">Date to be announced</span>
                   <h3>{title}</h3>
                   <p>{detail}</p>
-                  {index === currentStep && (
-                    <span className={`portal-status ${state.tone}`}>
-                      {state.label}
-                    </span>
+                  {index === 2 && decisionReleased && (
+                    <button className="portal-text-button" onClick={openApplication}>View decision <FiFileText aria-hidden="true" /></button>
                   )}
                 </div>
               </li>

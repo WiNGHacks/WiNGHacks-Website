@@ -74,6 +74,14 @@ test.each([
   expect(timelineStep(user)).toBe(expected);
   render(user, '/portal');
   const timeline = container.querySelector('[aria-label="Your hacker timeline"]');
-  expect(timeline.querySelectorAll('.is-complete')).toHaveLength(Math.max(0, expected));
-  expect(timeline.querySelectorAll('[aria-current="step"]')).toHaveLength(expected < 0 ? 0 : 1);
+  const released = ['Accepted', 'Waitlisted', 'Rejected'].includes(status);
+  const visibleStep = released ? 2 : expected;
+  expect(timeline.querySelectorAll('.is-complete')).toHaveLength(Math.max(0, visibleStep));
+  expect(timeline.querySelectorAll('[aria-current="step"]')).toHaveLength(visibleStep < 0 ? 0 : 1);
+  expect(container.querySelector('[aria-label="Application status"]')).toBeNull();
+  if (released) {
+    expect(container.textContent).not.toContain(applicationState(user).label);
+    act(() => Array.from(container.querySelectorAll('button')).find(button => button.textContent.includes('View decision')).click());
+    expect(container.querySelector('[aria-label="Application status"]').textContent).toContain(applicationState(user).label);
+  }
 });

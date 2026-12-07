@@ -172,3 +172,16 @@
   .admin-btn { transition: none; }
 }
 
+.admin-email-section { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--admin-line); }
+.admin-email-section p { font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.admin-email-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.admin-email-controls label, .admin-email-list label { display: grid; gap: 6px; font-size: 13px; }
+.admin-email-controls input { min-height: 40px; max-width: 100%; padding: 8px; border: 1px solid var(--admin-line); border-radius: 8px; background: #fffefb; color: var(--admin-ink); }
+.admin-email-list { list-style: none; padding: 0; }
+.admin-email-list li { padding: 16px 0; border-bottom: 1px solid var(--admin-line); overflow-wrap: anywhere; }
+.admin-email-list strong, .admin-email-list span { display: block; font-size: 13px; margin-bottom: 6px; }
+.admin-required { color: #a53c30; }
+.admin-decision-confirmation { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0 24px; padding: 16px; border: 1px solid #a8bd95; border-radius: 12px; background: #e7eedb; color: #294c39; }
+.admin-decision-confirmation > svg { flex-shrink: 0; margin-top: 2px; font-size: 20px; }
+.admin-decision-confirmation strong { font-size: 15px; text-transform: capitalize; }
+.admin-decision-confirmation p { margin: 6px 0 0; font-size: 13px; }

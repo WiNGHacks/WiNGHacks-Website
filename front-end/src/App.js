@@ -27,7 +27,6 @@ const NotifyEmail = lazy(
   () => import("./components/pages/applications/NotifyEmail"),
 );
 
-const SendResults = lazy(() => import("./components/pages/admin/SendResults"));
 const ForgetPassword = lazy(
   () => import("./components/pages/applications/ForgetPassword"),
 );
@@ -36,11 +35,11 @@ const Attendance = lazy(() => import("./components/pages/Attendance"));
 
 function LegacyHeader({ headerRef }) {
   const { pathname } = useLocation();
-  return pathname.startsWith('/admin/sendResult') || pathname === '/attendance' ? <Header ref={headerRef} /> : null;
+  return pathname === '/attendance' ? <Header ref={headerRef} /> : null;
 }
 function LegacyFooter() {
   const { pathname } = useLocation();
-  return pathname.startsWith('/admin/sendResult') || pathname === '/attendance' ? <Footer /> : null;
+  return pathname === '/attendance' ? <Footer /> : null;
 }
 
 function App() {
@@ -72,7 +71,7 @@ function App() {
               ></Route>
               <Route
                 path="/admin/sendResult"
-                element={<RequireSession admin><SendResults /></RequireSession>}
+                element={<RequireSession admin><Navigate to="/portal?tab=review" replace /></RequireSession>}
               ></Route>
               <Route path="/admin/sendResult/:id" element={<Navigate to="/admin/sendResult" replace />} />
               <Route

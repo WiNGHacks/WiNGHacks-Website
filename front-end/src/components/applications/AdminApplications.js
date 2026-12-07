@@ -21,12 +21,12 @@ function ApplicationDetail({ initial, config, api, user, onClose, onSaved }) {
   const [doc, setDoc] = useState(initial);
   const [answers, setAnswers] = useState(initial.answers || {});
   const [edit, setEdit] = useState(false);
-  const mine = initial.reviews?.find((r) => r.reviewer === user.clerkUserId);
-  const [notes, setNotes] = useState(mine?.notes || "");
-  const [status, setStatus] = useState(
-    decisionStatuses.includes(initial.reviewStatus) ? initial.reviewStatus : "",
-  );
+  const [notes, setNotes] = useState('');
+  const [status, setStatus] = useState('');
+  const [confirmation, setConfirmation] = useState(null);
   const [reason, setReason] = useState("");
+  const localDate = value => value ? new Date(new Date(value).getTime() - new Date(value).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
+  const [decisionAt, setDecisionAt] = useState(localDate(config.decisionReleaseAt || '2027-02-01T18:00:00.000Z'));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [errors, setErrors] = useState({});
@@ -37,11 +37,11 @@ function ApplicationDetail({ initial, config, api, user, onClose, onSaved }) {
     initial.resume ? "loading" : "empty",
   );
 
-  const savedReview = doc.reviews?.find((r) => r.reviewer === user.clerkUserId);
   const dirty =
+    decisionAt !== localDate(config.decisionReleaseAt || '2027-02-01T18:00:00.000Z') ||
     !same(answers, doc.answers) ||
-    notes !== (savedReview?.notes || "") ||
-    status !== (decisionStatuses.includes(doc.reviewStatus) ? doc.reviewStatus : "") ||
+    !!notes ||
+    !!status ||
     !!reason;
 
   const backupKey = `winghacks:review:${user.clerkUserId}:${initial._id}`;
@@ -58,6 +58,7 @@ function ApplicationDetail({ initial, config, api, user, onClose, onSaved }) {
           notes,
           status,
           reason,
+          decisionAt,
           revision: doc.revision,
           expiresAt: Date.now() + BACKUP_TTL_MS,
         }),
@@ -68,7 +69,7 @@ function ApplicationDetail({ initial, config, api, user, onClose, onSaved }) {
         "Local review backup is unavailable. Download your working copy before leaving.",
       );
     }
-  }, [dirty, answers, notes, status, reason, doc.revision, backupKey]);
+  }, [dirty, answers, notes, status, reason, decisionAt, doc.revision, backupKey]);
 
   useEffect(() => {
     const leave = (e) => {
@@ -125,6 +126,7 @@ function ApplicationDetail({ initial, config, api, user, onClose, onSaved }) {
     setBusy(true);
     setError("");
     setErrors({});
+    setConfirmation(null);
     try {
       const { data } = await api.patch(`/applications/admin/${doc._id}`, {
         revision: doc.revision,
@@ -134,13 +136,19 @@ function ApplicationDetail({ initial, config, api, user, onClose, onSaved }) {
         notes,
         score: null,
         status,
+        ...(action === 'review' && decisionAt ? { scheduledFor: new Date(decisionAt).toISOString() } : {}),
       });
       setDoc(data);
       if (action === "edit") {
         setAnswers(data.answers);
         setEdit(false);
       }
-      setStatus(decisionStatuses.includes(data.reviewStatus) ? data.reviewStatus : "");
+      if (action === 'review') {
+        setConfirmation({ decision: status, releaseAt: new Date(decisionAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) });
+        setStatus('');
+        setNotes('');
+        setDecisionAt(localDate(config.decisionReleaseAt || '2027-02-01T18:00:00.000Z'));
+      }
       setReason("");
       setPendingAction(null);
       try {
@@ -211,7 +219,7 @@ function ApplicationDetail({ initial, config, api, user, onClose, onSaved }) {
             className="admin-btn"
             onClick={() =>
               downloadFile(
-                JSON.stringify({ answers, notes, reason }, null, 2),
+                JSON.stringify({ answers, notes, reason, decisionAt }, null, 2),
                 "review-backup.json",
               )
             }
@@ -249,6 +257,7 @@ function ApplicationDetail({ initial, config, api, user, onClose, onSaved }) {
                 setNotes(backup.notes);
                 setStatus(decisionStatuses.includes(backup.status) ? backup.status : "");
                 setReason(backup.reason);
+                if (backup.decisionAt) setDecisionAt(backup.decisionAt);
                 setEdit(true);
                 if (backup.revision !== doc.revision) {
                   setStale(true);
@@ -309,9 +318,8 @@ function ApplicationDetail({ initial, config, api, user, onClose, onSaved }) {
             {safeAnswers.firstName || "Unknown"} {safeAnswers.lastName || ""}
           </h2>
           <span className={`admin-badge ${doc.reviewStatus}`}>
-            {doc.reviewStatus?.replace("_", " ")}
+            {doc.state === 'draft' ? 'Draft' : doc.reviewStatus === 'pending' ? 'Todo — needs review' : doc.reviewStatus?.replace('_', ' ')}
           </span>
-          <span className={`admin-badge state-${doc.state}`}>{doc.state}</span>
         </div>
         <a className="admin-applicant-email" href={`mailto:${doc.email}`}>
           {doc.email}
@@ -658,17 +666,21 @@ function ApplicationDetail({ initial, config, api, user, onClose, onSaved }) {
       {/* Organizer Decision & Review Card (Score dropdown removed) */}
       <section className="admin-decision-box" aria-label="Review and decision">
         <h3>Review & Decision</h3>
+        {confirmation && <div className="admin-decision-confirmation" role="status" aria-live="polite">
+          <FiCheckCircle aria-hidden="true" />
+          <div><strong>Decision submitted: {confirmation.decision}</strong><p>Saved successfully. The decision email is queued for {confirmation.releaseAt}.</p></div>
+        </div>}
         <p className="admin-decision-subtext">
-          Decisions appear in the hacker portal immediately. This action does
-          not send email.
+          Submit the decision and queue its email together. Decisions appear in the portal immediately; emails follow the release time below.
         </p>
 
         <div className="admin-decision-fields">
           <label>
-            Decision
+            Decision <span className="admin-required" aria-hidden="true">*</span>
             <select
               className="admin-select"
               value={status}
+              required
               onChange={touch(setStatus)}
             >
               <option value="">Select a decision</option>
@@ -681,7 +693,7 @@ function ApplicationDetail({ initial, config, api, user, onClose, onSaved }) {
           </label>
 
           <label>
-            Your private reviewer notes
+            Private reviewer notes (optional)
             <textarea
               className="admin-textarea"
               rows={4}
@@ -693,16 +705,23 @@ function ApplicationDetail({ initial, config, api, user, onClose, onSaved }) {
           </label>
 
           <label>
-            Reason for this change (required for audit logging)
+            Reason for this change <span className="admin-required" aria-hidden="true">*</span>
             <textarea
               className="admin-textarea"
               rows={2}
               maxLength={1000}
+              required
               placeholder="e.g. Accepted after holistic application review"
               value={reason}
               onChange={touch(setReason)}
             />
           </label>
+          <div>
+            <label>Decision email release <span className="admin-required" aria-hidden="true">*</span>
+              <input className="admin-input" type="datetime-local" value={decisionAt} onChange={event => setDecisionAt(event.target.value)} required />
+            </label>
+            <p>Shown in your local time. Default: February 1, 2027 at 1:00 PM EST.</p>
+          </div>
         </div>
 
         <div className="application-actions">
@@ -714,12 +733,13 @@ function ApplicationDetail({ initial, config, api, user, onClose, onSaved }) {
               stale ||
               !reason.trim() ||
               !status ||
+              !decisionAt ||
               doc.state !== "submitted" ||
               !!doc.deletedAt
             }
             onClick={() => update("review")}
           >
-            Save review & status
+            Submit decision
           </button>
           <button
             type="button"
@@ -762,6 +782,7 @@ function ApplicationDetail({ initial, config, api, user, onClose, onSaved }) {
             </div>
           </div>
         )}
+
 
         {/* Collapsible History and Previous Team Reviews */}
         <div className="admin-collapsible">
@@ -830,7 +851,7 @@ function AdminWorkspace() {
   const [query, setQuery] = useState({
     q: "",
     status: "",
-    state: "submitted",
+    review: "todo",
     sort: "newest",
     page: 1,
   });
@@ -881,7 +902,7 @@ function AdminWorkspace() {
   }, [api, query, reload]);
 
   const filter = (key, value) =>
-    setQuery((q) => ({ ...q, [key]: value, page: 1 }));
+    setQuery((q) => ({ ...q, [key]: value, ...(key === 'status' && value ? { review: value === 'pending' ? 'todo' : 'complete' } : {}), page: 1 }));
 
   const openDetail = async (id) => {
     try {
@@ -945,13 +966,14 @@ function AdminWorkspace() {
               </select>
             </label>
             <label>
-              State
+              Review
               <select
-                value={query.state}
-                onChange={(e) => filter("state", e.target.value)}
+                value={query.review}
+                onChange={(e) => setQuery(current => ({ ...current, review: e.target.value, status: '', page: 1 }))}
               >
-                <option value="submitted">Submitted</option>
-                <option value="draft">Drafts</option>
+                <option value="">All</option>
+                <option value="todo">Todo</option>
+                <option value="complete">Complete</option>
               </select>
             </label>
             <label>
@@ -1010,8 +1032,8 @@ function AdminWorkspace() {
                 <tr>
                   <th>Applicant</th>
                   <th>School</th>
-                  <th>Major & Year</th>
-                  <th>Status</th>
+                  <th>Review</th>
+                  <th>Decision</th>
                   <th>Submitted</th>
                   <th>Action</th>
                 </tr>
@@ -1031,14 +1053,13 @@ function AdminWorkspace() {
                       </td>
                       <td>{answers.school || "—"}</td>
                       <td>
-                        {answers.major || "—"}
-                        {answers.graduationYear
-                          ? ` · ${answers.graduationYear}`
-                          : ""}
+                        <span className={`admin-badge ${doc.reviewStatus === 'pending' ? 'pending' : ''}`}>
+                          {doc.state === 'draft' ? 'Draft' : doc.reviewStatus === 'pending' ? 'Todo' : 'Complete'}
+                        </span>
                       </td>
                       <td>
                         <span className={`admin-badge ${doc.reviewStatus}`}>
-                          {doc.reviewStatus?.replace("_", " ")}
+                          {doc.reviewStatus === 'pending' ? '—' : doc.reviewStatus?.replace('_', ' ')}
                         </span>
                       </td>
                       <td>
