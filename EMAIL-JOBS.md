@@ -53,7 +53,20 @@ DOTENV_CONFIG_PATH=.env.development.local npm run email:work
 
 The overlay must contain the development DB_URI; shared Gmail settings are loaded from the backend .env by dotenv. This command sends all due jobs in the selected development database. The frontend and backend must be running to submit and use organizer controls, but the worker command itself is independent.
 
-Configure a scheduled Render job using the backend service's production environment and this command:
+## GitHub Actions production scheduler
+
+The workflow `.github/workflows/email-worker.yml` runs on main every ten minutes (at minutes 7, 17, 27, 37, 47, and 57 UTC) and supports manual runs. GitHub may delay scheduled runs. Its concurrency group waits instead of cancelling an active email send.
+
+1. Push the workflow to main.
+2. In GitHub repository Settings → Environments, create `production-email`. Restrict deployment branches to main. Automatic scheduled runs must not require approval each time.
+3. In that environment, add secrets `DB_URI`, `EMAIL`, `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, and `GMAIL_REFRESH_TOKEN` using the working production values. The URI must select `hackathon_db`. Do not copy development credentials.
+4. Ensure Atlas permits the runner's network connection. Standard GitHub-hosted runners have changing public IPs: an existing Render or workstation allowlist does not cover them. Do not open Atlas to all addresses just to make this work. If your production allowlist is restricted, use a runner with approved fixed egress or switch the scheduler to call a separately authenticated backend trigger. Network access must be resolved before enabling unattended delivery.
+5. Open Actions → Send queued emails → Run workflow on main. With no due jobs, expect claimed/sent zero and database hackathon_db. Then test one designated applicant confirmation and inspect its Gmail provider ID and inbox delivery.
+6. Check GitHub Actions billing/usage. A ten-minute schedule can exceed private-repository included minutes; public repositories using standard runners are free under GitHub's current plan rules. Reduce frequency if necessary.
+
+The worker validates its production database, checks required configuration, and exits unsuccessfully when delivery retries, failures, or uncertain sends occur so failures appear in Actions. Consult the corresponding job records before rerunning. No messages or secrets are logged.
+
+Do not run both a Render Cron Job and this scheduler unless deliberately needed. An alternative scheduler can run the same command:
 
 ```sh
 npm run email:work

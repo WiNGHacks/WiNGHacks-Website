@@ -1,0 +1,48 @@
+name: Send queued emails
+
+on:
+  schedule:
+    # Offset from the top of the hour to reduce scheduling contention.
+    - cron: '7,17,27,37,47,57 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-email-worker
+  cancel-in-progress: false
+
+jobs:
+  send:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: production-email
+    defaults:
+      run:
+        working-directory: back-end
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: back-end/package-lock.json
+      - name: Install production dependencies
+        run: npm ci --omit=dev
+      - name: Process due production email jobs
+        env:
+          NODE_ENV: production
+          EMAIL_WORKER_EXPECTED_DB: hackathon_db
+          EMAIL_WORKER_BATCH_SIZE: '50'
+          DB_URI: ${{ secrets.DB_URI }}
+          EMAIL: ${{ secrets.EMAIL }}
+          GMAIL_CLIENT_ID: ${{ secrets.GMAIL_CLIENT_ID }}
+          GMAIL_CLIENT_SECRET: ${{ secrets.GMAIL_CLIENT_SECRET }}
+          GMAIL_REFRESH_TOKEN: ${{ secrets.GMAIL_REFRESH_TOKEN }}
+        run: npm run email:work

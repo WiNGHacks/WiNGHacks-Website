@@ -8,12 +8,19 @@ const { createGmailMailer } = require('../services/gmail');
 const { prepareEmailJobs, processDueEmailJobs } = require('../emails/jobs');
 
 (async () => {
-  const client = new MongoClient(process.env.DB_URI);
+  for (const key of ['DB_URI', 'EMAIL', 'GMAIL_CLIENT_ID', 'GMAIL_CLIENT_SECRET', 'GMAIL_REFRESH_TOKEN']) {
+    if (!process.env[key]) throw new Error('Missing worker configuration.');
+  }
+  if (process.env.EMAIL_WORKER_EXPECTED_DB && new URL(process.env.DB_URI).pathname.slice(1) !== process.env.EMAIL_WORKER_EXPECTED_DB) {
+    throw new Error('Unexpected email worker database.');
+  }
+  const client = new MongoClient(process.env.DB_URI, { serverSelectionTimeoutMS: 15000 });
   try {
     await client.connect();
     const db = client.db();
     await prepareEmailJobs(db);
     const summary = await processDueEmailJobs(db, createGmailMailer(), { limit: Number(process.env.EMAIL_WORKER_BATCH_SIZE) || 50 });
     console.log(JSON.stringify({ database: db.databaseName, ...summary }));
+    if (summary.retried || summary.failed || summary.uncertain) process.exitCode = 1;
   } finally { await client.close(); }
 })().catch(() => { console.error('Email worker failed. Check database and Gmail configuration.'); process.exitCode = 1; });
