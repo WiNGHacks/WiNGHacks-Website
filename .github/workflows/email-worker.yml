@@ -1,10 +1,7 @@
 name: Send queued emails
 
 on:
-  schedule:
-    # Every 10 minutes at :03, :13, :23, :33, :43, and :53 UTC.
-    # Avoid the top of the hour; GitHub schedules can still be delayed or dropped.
-    - cron: '3-59/10 * * * *'
+  # Triggered every 10 minutes by cron-job.org, or manually from GitHub Actions.
   workflow_dispatch:
 
 permissions:
