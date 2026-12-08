@@ -1,6 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { createSubmitRsvp } = require('../routes/RSVP');
+const { createSubmitRsvp: createHandler } = require('../routes/RSVP');
+const createSubmitRsvp = options => createHandler({ transact: operation => operation(undefined), enqueue: async () => {}, ...options });
 
 const accepted = { _id: '0123456789abcdef01234567', status: 'Accepted', firstName: 'Test', lastName: 'Hacker', email: 'test@ufl.edu' };
 function response() {
@@ -91,4 +92,24 @@ test('database failures return a generic error', async () => {
     await handler({ user: accepted, body: validBody() }, res);
     assert.equal(res.statusCode, 500);
     assert.ok(!JSON.stringify(res.body).includes('private details'));
+});
+
+test('only attendance confirmations queue trusted, repeatable jobs within the transaction', async () => {
+    const jobs = [];
+    const session = { marker: true };
+    const handler = createSubmitRsvp({
+        transact: operation => operation(session),
+        rsvps: { findOneAndUpdate: async () => ({}), deleteOne: async () => ({}) },
+        users: { findOneAndUpdate: async () => accepted },
+        enqueue: async (job, options) => { assert.equal(options.session, session); jobs.push(job); },
+    });
+    for (const decision of ['yes', 'yes', 'no']) {
+        const res = response();
+        await handler({ user: accepted, body: validBody({ acceptedRSVP: decision, email: 'forged@example.com' }) }, res);
+        assert.equal(res.statusCode, 200);
+    }
+    assert.equal(jobs[0].kind, 'rsvp_confirmed');
+    assert.equal(jobs.length, 2);
+    assert.equal(jobs[0].to, accepted.email);
+    assert.equal(jobs[0].idempotencyKey, jobs[1].idempotencyKey);
 });

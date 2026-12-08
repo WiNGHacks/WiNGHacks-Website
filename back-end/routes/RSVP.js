@@ -2,13 +2,23 @@ const express = require('express');
 const router = express.Router();
 const RSVP = require('../models/RSVP');
 const Users = require('../models/Users');
+const mongoose = require('mongoose');
+const { scheduleEmail } = require('../emails/jobs');
+const { season } = require('../applications/definition');
 const { requireAuth, requireAdmin, requirePortalAccess, requireOwner } = require('../middleware/auth');
 
 const shirtSizes = new Set(['XS', 'S', 'M', 'L', 'XL', 'XXL']);
 const decisions = new Set(['yes', 'no']);
 const cleanText = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
 
-function createSubmitRsvp({ rsvps = RSVP, users = Users } = {}) {
+async function transaction(operation) {
+    const session = await mongoose.connection.startSession();
+    try { return await session.withTransaction(() => operation(session)); }
+    finally { await session.endSession(); }
+}
+
+function createSubmitRsvp({ rsvps = RSVP, users = Users, transact = transaction,
+    enqueue = (input, options) => scheduleEmail(mongoose.connection.db, input, options) } = {}) {
     return async (req, res) => {
         try {
         const acceptedRSVP = req.body.acceptedRSVP;
@@ -19,6 +29,15 @@ function createSubmitRsvp({ rsvps = RSVP, users = Users } = {}) {
             return res.status(400).json({ message: 'RSVP decision must be yes or no.' });
         }
 
+        // Validate before opening a transaction or writing any records.
+        if (acceptedRSVP === 'yes') {
+            if (!cleanText(req.body.mealPreference, 500) || !shirtSizes.has(cleanText(req.body.shirtSize, 4)) ||
+                req.body.mlhAccept !== true || req.body.mlhShareData !== true) {
+                return res.status(400).json({ message: 'Required RSVP information is incomplete.' });
+            }
+        }
+        let profile;
+        await transact(async session => {
         if (acceptedRSVP === 'yes') {
             const mealPreference = cleanText(req.body.mealPreference, 500);
             const dietRestriction = cleanText(req.body.dietRestriction, 500);
@@ -44,25 +63,33 @@ function createSubmitRsvp({ rsvps = RSVP, users = Users } = {}) {
                     mlhSendEmail: req.body.mlhSendEmail === true,
                     shirtSize,
                 } },
-                { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true },
+                { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true, session },
             );
         }
 
         // Recheck status in the write filter in case an administrator changed it
         // while this request was running.
-        const profile = await users.findOneAndUpdate(
+        profile = await users.findOneAndUpdate(
             { _id: req.user._id, status: 'Accepted' },
             { $set: { acceptedRSVP } },
-            { new: true },
+            { new: true, session },
         );
-        if (!profile) return res.status(409).json({ message: 'Your application status changed. Refresh and try again.' });
+        if (!profile) throw Object.assign(new Error('Application status changed.'), { status: 409 });
         if (acceptedRSVP === 'no') {
             // Remove details from a previous “yes” response so declined hackers
             // do not remain in organizer attendance lists.
-            await rsvps.deleteOne({ userId: String(req.user._id) });
+            await rsvps.deleteOne({ userId: String(req.user._id) }, { session });
         }
+        if (acceptedRSVP === 'yes') await enqueue({
+            kind: 'rsvp_confirmed',
+            to: req.user.email,
+            idempotencyKey: `rsvp:${season}:${req.user._id}:${acceptedRSVP}`,
+            payload: { firstName: req.user.firstName, portalUrl: new URL('/portal', process.env.FRONT_END_URL || 'https://winghacks.com').toString() },
+        }, { session });
+        });
         return res.status(200).json({ message: 'RSVP saved.', acceptedRSVP });
         } catch (_error) {
+            if (_error.status === 409) return res.status(409).json({ message: 'Your application status changed. Refresh and try again.' });
             return res.status(500).json({ message: 'Unable to save your RSVP. Please try again.' });
         }
     };

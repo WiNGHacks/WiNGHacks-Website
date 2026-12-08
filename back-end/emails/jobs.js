@@ -27,6 +27,10 @@ function validateJob(input) {
 
 async function scheduleEmail(db, input, { now = new Date(), session } = {}) {
   const job = validateJob(input);
+  if (session) {
+    const existing = await db.collection('email_jobs').findOne({ idempotencyKey: job.idempotencyKey }, { session });
+    if (existing) return { job: existing, created: false };
+  }
   const document = { ...job, state: 'scheduled', attempts: 0, maxAttempts: 5, nextAttemptAt: job.scheduledFor, createdAt: now, updatedAt: now, lockedAt: null, lockedBy: null, sentAt: null, cancelledAt: null, providerMessageId: null, lastError: null };
   try {
     const result = await db.collection('email_jobs').insertOne(document, { session });
