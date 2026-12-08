@@ -23,10 +23,29 @@ function renderEmail(kind, payload = {}, { localTesting = false } = {}) {
     if ((!production && !development) || parsed.username || parsed.password) throw new Error();
     portalUrl = parsed.toString();
   } catch { portalUrl = 'https://winghacks.com/portal'; }
-  const content = [
-    `${localTesting ? `[Local test: ${kind}] ` : ''}Your WiNGHacks application update`,
+  const messages = {
+    application_received: [
+      'We received your WiNGHacks application',
+      'Thanks for applying to WiNGHacks! Your application has been submitted successfully. We’ll email you when your decision is ready. You can view your submitted application in the hacker portal.',
+    ],
+    rsvp_reminder: [
+      'Reminder: confirm your WiNGHacks attendance',
+      'We haven’t received your RSVP yet. Please open your application in the hacker portal to check the RSVP deadline and let us know whether you can attend WiNGHacks.',
+    ],
+    rsvp_confirmed: [
+      'Your WiNGHacks attendance is confirmed',
+      'You’re all set! We’ve received your RSVP confirming that you’ll attend WiNGHacks. We’re excited to see you there. Keep an eye on your inbox and the hacker portal for event updates.',
+    ],
+    rsvp_declined: [
+      'Your WiNGHacks RSVP has been updated',
+      'We’ve recorded that you won’t be attending WiNGHacks. Thank you for letting us know. We hope to see you at a future event!',
+    ],
+  };
+  const content = [...(messages[kind] || [
+    'Your WiNGHacks application update',
     'There is an update to your WiNGHacks application. Sign in and select View my application to see the details and any next steps.',
-  ];
+  ])];
+  if (localTesting) content[0] = `[Local test: ${kind}] ${content[0]}`;
   const destination = new URL(portalUrl);
   destination.searchParams.set('tab', 'application');
   portalUrl = destination.toString();

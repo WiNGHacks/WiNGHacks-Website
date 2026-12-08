@@ -104,13 +104,27 @@ test('templates include accessible text and escape user-provided HTML', () => {
   assert.match(message.text, /Hacker portal/); assert.match(message.html, /&lt;script&gt;/); assert.ok(!message.html.includes('<script>'));
 });
 test('production emails do not disclose decisions; local messages retain distinct labels', () => {
-  for (const kind of ['application_received', 'decision_accepted', 'decision_waitlisted', 'decision_rejected']) {
+  for (const kind of ['decision_accepted', 'decision_waitlisted', 'decision_rejected']) {
     const message = renderEmail(kind);
     assert.equal(message.subject, 'Your WiNGHacks application update');
     assert.ok(!/accepted|waitlist|rejected/i.test(message.text));
     assert.match(message.text, /tab=application/);
     assert.ok(renderEmail(kind, {}, { localTesting: true }).subject.includes(kind));
   }
+});
+
+test('application receipts and RSVP emails explain their purpose', () => {
+  const subjects = new Set();
+  for (const kind of ['application_received', 'rsvp_reminder', 'rsvp_confirmed', 'rsvp_declined']) {
+    const message = renderEmail(kind);
+    subjects.add(message.subject);
+    assert.match(message.text, /tab=application/);
+    assert.ok(renderEmail(kind, {}, { localTesting: true }).subject.includes(kind));
+  }
+  assert.equal(subjects.size, 4);
+  assert.match(renderEmail('application_received').text, /submitted successfully/);
+  assert.match(renderEmail('rsvp_reminder').text, /haven’t received your RSVP/);
+  assert.match(renderEmail('rsvp_confirmed').text, /confirming that you’ll attend/);
 });
 
 test('answer corrections preserve queued decisions while a new decision invalidates the old job', async () => {
