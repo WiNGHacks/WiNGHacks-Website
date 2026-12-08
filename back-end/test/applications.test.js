@@ -101,3 +101,14 @@ test('300 applicant queue remains paginated and searchable without exposing bina
   assert.equal(page.status,200);assert.equal(page.data.total,300);assert.equal(page.data.items.length,25);
   const regex=await request('/admin?q=%5B.*','GET',undefined,'admin');assert.equal(regex.status,200);assert.equal(regex.data.total,0);
 });
+test('attendance filters and CSV use the accepted profile response', async () => {
+  await db.collection('applications').updateOne({ clerkUserId: user.clerkUserId }, { $set: { state: 'submitted', reviewStatus: 'accepted' } });
+  await db.collection('users').updateOne({ _id: user._id }, { $set: { status: 'Accepted', acceptedRSVP: 'yes' } });
+  const confirmed = await request('/admin?attendance=yes', 'GET', undefined, 'admin');
+  assert.equal(confirmed.status, 200); assert.equal(confirmed.data.total, 1);
+  assert.equal(confirmed.data.items[0].acceptedRSVP, 'yes');
+  assert.equal((await request('/admin?attendance=no', 'GET', undefined, 'admin')).data.total, 0);
+  assert.equal((await request('/admin?attendance=pending', 'GET', undefined, 'admin')).data.total, 0);
+  const csv = await request('/admin/export?attendance=yes', 'GET', undefined, 'admin');
+  assert.equal(csv.status, 200); assert.ok(csv.data.includes(user.email));
+});

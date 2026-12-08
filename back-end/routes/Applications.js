@@ -115,6 +115,14 @@ function createApplicationRouter({ db = () => mongoose.connection.db, authentica
   }
   router.get('/me/resume', wrap(async (req, res) => download(owner(req), res)));
   router.use('/admin', authorizeAdmin);
+  router.use('/admin', async (req, res, next) => {
+    if (!['yes', 'no', 'pending'].includes(req.query.attendance)) return next();
+    try {
+      const profiles = await db().collection('users').find({ status: 'Accepted', acceptedRSVP: req.query.attendance === 'pending' ? { $nin: ['yes', 'no'] } : req.query.attendance }, { projection: { _id: 1 } }).toArray();
+      req.attendanceProfileIds = profiles.map(profile => profile._id);
+      next();
+    } catch (_error) { res.status(503).json({ message: 'Unable to load attendance.' }); }
+  });
   function filters(req) {
     const f = { season, deletedAt: null, state: req.query.state === 'draft' ? 'draft' : 'submitted' };
     if (statuses.includes(req.query.status)) f.reviewStatus = req.query.status === 'pending' ? { $in: ['pending', 'in_review'] } : req.query.status;
@@ -123,13 +131,20 @@ function createApplicationRouter({ db = () => mongoose.connection.db, authentica
       f.$and = [{ reviewStatus: { $in: req.query.review === 'todo' ? ['pending', 'in_review'] : ['accepted', 'waitlisted', 'rejected'] } }];
     }
     if (req.query.q) { const q = String(req.query.q).slice(0, 200).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); f.$or = ['email', 'answers.firstName', 'answers.lastName', 'answers.school'].map(k => ({ [k]: { $regex: q, $options: 'i' } })); }
+    if (req.attendanceProfileIds) {
+      f.profileId = { $in: req.attendanceProfileIds };
+      f.reviewStatus = 'accepted'; f.state = 'submitted';
+      delete f.$and;
+    }
     return f;
   }
   router.get('/admin', wrap(async (req, res) => {
     const page = Math.max(1, Math.min(10000, Math.floor(Number(req.query.page) || 1)));
     const filter = filters(req); const order = req.query.sort === 'oldest' ? 1 : -1;
     const [items, total] = await Promise.all([apps().find(filter, { projection: { 'resume.data': 0, audit: 0, submissionSnapshot: 0 } }).sort({ submittedAt: order, _id: order }).skip((page - 1) * 25).limit(25).toArray(), apps().countDocuments(filter)]);
-    res.json({ items: items.map(d => publicApplication(d, true)), total, page, pageSize: 25 });
+    const profiles = await db().collection('users').find({ _id: { $in: items.map(item => item.profileId) } }, { projection: { acceptedRSVP: 1 } }).toArray();
+    const attendance = new Map(profiles.map(profile => [String(profile._id), profile.acceptedRSVP]));
+    res.json({ items: items.map(d => ({ ...publicApplication(d, true), acceptedRSVP: attendance.get(String(d.profileId)) || 'n/a' })), total, page, pageSize: 25 });
   }));
   router.get('/admin/export', wrap(async (req, res) => {
     const docs = await apps().find(filters(req), { projection: { 'resume.data': 0, audit: 0, submissionSnapshot: 0 } }).sort({ submittedAt: 1 }).limit(10000).toArray();

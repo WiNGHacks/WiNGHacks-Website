@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import ClipLoader from "react-spinners/ClipLoader";
 import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import { useApi } from "../../auth/SessionProvider";
@@ -14,6 +14,13 @@ const meals = [
 
 export default function RSVPForm({ setAlreadyRSVP, setRSVPStatus }) {
   const api = useApi();
+  const [deadline, setDeadline] = useState(null);
+  const [deadlineError, setDeadlineError] = useState(false);
+  useEffect(() => {
+    let active = true;
+    api.get('/rsvp/config').then(({ data }) => { if (active) setDeadline(data.deadline); }).catch(() => { if (active) setDeadlineError(true); });
+    return () => { active = false; };
+  }, [api]);
   const [step, setStep] = useState(1);
   const [selectedRSVP, setSelectedRSVP] = useState("");
   const [shirtSize, setShirtSize] = useState("");
@@ -38,7 +45,7 @@ export default function RSVPForm({ setAlreadyRSVP, setRSVPStatus }) {
   };
 
   const submitRSVP = async (decision) => {
-    if (submitting || !["yes", "no"].includes(decision)) return;
+    if (submitting || !deadline || Date.now() >= new Date(deadline).getTime() || !["yes", "no"].includes(decision)) return;
     if (decision === "yes" && (!preferencesComplete || !agreementsComplete))
       return;
     setSubmitError("");
@@ -68,8 +75,12 @@ export default function RSVPForm({ setAlreadyRSVP, setRSVPStatus }) {
     }
   };
 
+  if (deadlineError) return <p role="alert">Unable to load the RSVP deadline. Refresh and try again.</p>;
+  if (!deadline) return <p role="status">Loading RSVP…</p>;
+  if (Date.now() >= new Date(deadline).getTime()) return <p role="status">The RSVP deadline has passed.</p>;
   return (
     <div className="RSVP">
+      <p className="rsvp-message">Please respond by {new Date(deadline).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}.</p>
       {submitError && (
         <p className="rsvp-message rsvp-error" role="alert">
           {submitError}

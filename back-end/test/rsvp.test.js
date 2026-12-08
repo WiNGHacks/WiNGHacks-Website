@@ -113,3 +113,13 @@ test('only attendance confirmations queue trusted, repeatable jobs within the tr
     assert.equal(jobs[0].to, accepted.email);
     assert.equal(jobs[0].idempotencyKey, jobs[1].idempotencyKey);
 });
+test('RSVP closes exactly at the deadline without writes or emails', async () => {
+    let writes = 0;
+    const handler = createSubmitRsvp({ now: () => new Date(process.env.RSVP_DEADLINE || '2027-02-10T18:00:00.000Z'), transact: async () => writes++, enqueue: async () => writes++ });
+    for (const decision of ['yes', 'no']) {
+        const res = response();
+        await handler({ user: accepted, body: validBody({ acceptedRSVP: decision }) }, res);
+        assert.equal(res.statusCode, 403);
+    }
+    assert.equal(writes, 0);
+});

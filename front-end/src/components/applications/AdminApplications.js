@@ -852,6 +852,7 @@ function AdminWorkspace() {
     q: "",
     status: "",
     review: "todo",
+    attendance: '',
     sort: "newest",
     page: 1,
   });
@@ -977,6 +978,15 @@ function AdminWorkspace() {
               </select>
             </label>
             <label>
+              Attendance
+              <select value={query.attendance} onChange={event => setQuery(current => ({ ...current, attendance: event.target.value, ...(event.target.value ? { review: 'complete', status: 'accepted' } : {}), page: 1 }))}>
+                <option value="">All applicants</option>
+                <option value="yes">Confirmed</option>
+                <option value="no">Declined</option>
+                <option value="pending">Awaiting response</option>
+              </select>
+            </label>
+            <label>
               Sort
               <select
                 value={query.sort}
@@ -1034,6 +1044,7 @@ function AdminWorkspace() {
                   <th>School</th>
                   <th>Review</th>
                   <th>Decision</th>
+                  <th>Attendance</th>
                   <th>Submitted</th>
                   <th>Action</th>
                 </tr>
@@ -1062,6 +1073,7 @@ function AdminWorkspace() {
                           {doc.reviewStatus === 'pending' ? '—' : doc.reviewStatus?.replace('_', ' ')}
                         </span>
                       </td>
+                      <td>{doc.reviewStatus !== 'accepted' ? '—' : doc.acceptedRSVP === 'yes' ? 'Confirmed' : doc.acceptedRSVP === 'no' ? 'Declined' : 'Awaiting response'}</td>
                       <td>
                         {doc.submittedAt
                           ? new Date(doc.submittedAt).toLocaleDateString([], {

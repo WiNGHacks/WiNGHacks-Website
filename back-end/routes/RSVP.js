@@ -18,10 +18,13 @@ async function transaction(operation) {
 }
 
 function createSubmitRsvp({ rsvps = RSVP, users = Users, transact = transaction,
+    now = () => new Date(),
     enqueue = (input, options) => scheduleEmail(mongoose.connection.db, input, options) } = {}) {
     return async (req, res) => {
         try {
         const acceptedRSVP = req.body.acceptedRSVP;
+        const deadline = new Date(process.env.RSVP_DEADLINE || '2027-02-10T18:00:00.000Z');
+        if (!Number.isFinite(deadline.getTime()) || now() >= deadline) return res.status(403).json({ message: 'The RSVP deadline has passed.' });
         if (req.user.status !== 'Accepted') {
             return res.status(403).json({ message: 'Only accepted hackers can submit an RSVP.' });
         }
@@ -96,6 +99,7 @@ function createSubmitRsvp({ rsvps = RSVP, users = Users, transact = transaction,
 }
 
 router.use(requireAuth, requirePortalAccess);
+router.get('/config', (_req, res) => res.json({ deadline: process.env.RSVP_DEADLINE || '2027-02-10T18:00:00.000Z' }));
 
 router.post('/submit', createSubmitRsvp());
 
