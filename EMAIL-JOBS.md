@@ -10,6 +10,15 @@ After checking, an administrator can POST `/email-jobs/JOB_ID/reconcile` with `o
 
 ## Development tests
 
+### Automatic RSVP reminders
+
+Each worker run checks for reminders due February 7 and February 9, 2027 at 1 PM EST. Only accepted, submitted applications whose profile is Accepted and has neither a yes nor a no RSVP qualify. Each date has a unique key per hacker and season. Before sending, the worker checks acceptance, RSVP response, and deadline again; reminders that no longer apply are cancelled.
+
+The scheduler catches up for 24 hours after each reminder time, then skips that batch. Nothing is scheduled or sent after the RSVP deadline (February 10, 2027 at 1 PM EST). Delivery happens on the next successful cron-job.org-triggered worker run.
+
+Optional variables in GitHub's `production-email` environment: `APPLICATION_SEASON`, `RSVP_DEADLINE`, and `RSVP_REMINDER_DATES` (comma-separated ISO timestamps). The workflow includes the defaults above. Keep the worker's deadline consistent with Render's `RSVP_DEADLINE`; Render variables are not automatically available to GitHub Actions.
+
+
 Dry-run one job without sending email:
 
 ```sh

@@ -38,6 +38,9 @@ jobs:
           NODE_ENV: production
           EMAIL_WORKER_EXPECTED_DB: hackathon_db
           EMAIL_WORKER_BATCH_SIZE: '50'
+          APPLICATION_SEASON: ${{ vars.APPLICATION_SEASON || '2027' }}
+          RSVP_DEADLINE: ${{ vars.RSVP_DEADLINE || '2027-02-10T18:00:00.000Z' }}
+          RSVP_REMINDER_DATES: ${{ vars.RSVP_REMINDER_DATES || '2027-02-07T18:00:00.000Z,2027-02-09T18:00:00.000Z' }}
           DB_URI: ${{ secrets.DB_URI }}
           EMAIL: ${{ secrets.EMAIL }}
           GMAIL_CLIENT_ID: ${{ secrets.GMAIL_CLIENT_ID }}

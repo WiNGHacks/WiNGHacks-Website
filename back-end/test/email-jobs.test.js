@@ -4,6 +4,8 @@ const { MongoMemoryReplSet } = require('mongodb-memory-server');
 const { MongoClient } = require('mongodb');
 const { prepareEmailJobs, scheduleEmail, scheduleEmails, processDueEmailJobs, retryEmailJob, cancelEmailJob } = require('../emails/jobs');
 const { renderEmail } = require('../emails/templates');
+const { scheduleRsvpReminders, reminderSettings } = require('../emails/reminders');
+const { ObjectId } = require('mongodb');
 
 let replica, client, db;
 const now = new Date('2026-11-22T12:00:00.000Z');
@@ -15,6 +17,41 @@ before(async () => {
 });
 after(async () => { await client?.close(); await replica?.stop(); });
 beforeEach(async () => { await db.collection('email_jobs').deleteMany({}); });
+
+test('RSVP reminders target unanswered accepted applications and are idempotent for each date', async () => {
+  await db.collection('users').deleteMany({});
+  await db.collection('applications').deleteMany({});
+  for (const [status, response] of [['Accepted', 'n/a'], ['Accepted', 'yes'], ['Accepted', 'no'], ['Rejected', 'n/a']]) {
+    const profileId = new ObjectId();
+    await db.collection('users').insertOne({ _id: profileId, email: 'hacker@example.edu', status, acceptedRSVP: response });
+    await db.collection('applications').insertOne({ profileId, season: '2027', state: 'submitted', reviewStatus: status === 'Accepted' ? 'accepted' : 'rejected' });
+  }
+  const firstDate = new Date('2027-02-07T18:00:00Z');
+  assert.equal((await scheduleRsvpReminders(db, { now, env: {} })).created, 0);
+  assert.equal((await scheduleRsvpReminders(db, { now: firstDate, env: {} })).created, 1);
+  assert.equal((await scheduleRsvpReminders(db, { now: firstDate, env: {} })).created, 0);
+  assert.equal((await scheduleRsvpReminders(db, { now: new Date('2027-02-09T18:00:00Z'), env: {} })).created, 1);
+  assert.equal((await scheduleRsvpReminders(db, { now: new Date('2027-02-10T18:00:00Z'), env: {} })).created, 0);
+  await db.collection('users').updateMany({}, { $set: { acceptedRSVP: 'yes' } });
+  const summary = await processDueEmailJobs(db, { sendMail: async () => assert.fail('Responded hackers must not receive reminders') }, { now: () => new Date('2027-02-09T18:01:00Z') });
+  assert.equal(summary.sent, 0);
+  assert.equal(await db.collection('email_jobs').countDocuments({ state: 'cancelled' }), 2);
+});
+
+test('RSVP reminders send to eligible hackers and skip stale scheduling windows', async () => {
+  await db.collection('users').deleteMany({});
+  await db.collection('applications').deleteMany({});
+  const profileId = new ObjectId();
+  await db.collection('users').insertOne({ _id: profileId, email: 'hacker@example.edu', status: 'Accepted' });
+  await db.collection('applications').insertOne({ profileId, season: '2027', state: 'submitted', reviewStatus: 'accepted' });
+  assert.equal((await scheduleRsvpReminders(db, { now: new Date('2027-02-08T18:00:00Z'), env: {} })).created, 0);
+  const time = new Date('2027-02-09T18:00:00Z');
+  await scheduleRsvpReminders(db, { now: time, env: {} });
+  const sent = [];
+  assert.equal((await processDueEmailJobs(db, { sendMail: async message => { sent.push(message); return { messageId: 'reminder' }; } }, { now: () => time })).sent, 1);
+  assert.equal(sent[0].to, 'hacker@example.edu');
+  assert.throws(() => reminderSettings({ RSVP_REMINDER_DATES: 'invalid' }));
+});
 
 test('scheduling is idempotent and preserves the original job', async () => {
   const first = await scheduleEmail(db, input('application:test:one'), { now });

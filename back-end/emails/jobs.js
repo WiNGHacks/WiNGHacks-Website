@@ -80,6 +80,17 @@ async function processDueEmailJobs(db, mailer, { limit = 25, now = () => new Dat
     const job = await claimJob(db, { now: claimedAt, workerId, lockTimeoutMs, jobIds });
     if (!job) break;
     summary.claimed += 1;
+    if (job.kind === 'rsvp_reminder' && job.idempotencyKey.startsWith('rsvp-reminder:')) {
+      const deadline = new Date(process.env.RSVP_DEADLINE || '2027-02-10T18:00:00.000Z');
+      const id = job.payload?.profileId;
+      const profile = ObjectId.isValid(id || '') && await db.collection('users').findOne({ _id: new ObjectId(id), status: 'Accepted', acceptedRSVP: { $nin: ['yes', 'no'] } });
+      const application = profile && await db.collection('applications').findOne({ profileId: profile._id, season: job.payload.season, state: 'submitted', reviewStatus: 'accepted', deletedAt: null });
+      if (!application || !Number.isFinite(deadline.getTime()) || now() >= deadline) {
+        await db.collection('email_jobs').updateOne({ _id: job._id, lockedBy: workerId }, { $set: { state: 'cancelled', cancelledAt: now(), lockedAt: null, lockedBy: null, lastError: { code: 'REMINDER_NOT_NEEDED', message: 'RSVP reminder is no longer applicable.' } } });
+        continue;
+      }
+      job.to = profile.email;
+    }
     // Decision emails must still match the saved application when released.
     if (job.idempotencyKey.startsWith('decision:')) {
       const [, applicationId, revision] = job.idempotencyKey.split(':');

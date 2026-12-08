@@ -6,6 +6,7 @@ if (overlay) dotenv.config({ path: path.resolve(overlay), override: true });
 const { MongoClient } = require('mongodb');
 const { createGmailMailer } = require('../services/gmail');
 const { prepareEmailJobs, processDueEmailJobs } = require('../emails/jobs');
+const { scheduleRsvpReminders } = require('../emails/reminders');
 
 (async () => {
   for (const key of ['DB_URI', 'EMAIL', 'GMAIL_CLIENT_ID', 'GMAIL_CLIENT_SECRET', 'GMAIL_REFRESH_TOKEN']) {
@@ -19,8 +20,9 @@ const { prepareEmailJobs, processDueEmailJobs } = require('../emails/jobs');
     await client.connect();
     const db = client.db();
     await prepareEmailJobs(db);
+    const reminders = await scheduleRsvpReminders(db);
     const summary = await processDueEmailJobs(db, createGmailMailer(), { limit: Number(process.env.EMAIL_WORKER_BATCH_SIZE) || 50 });
-    console.log(JSON.stringify({ database: db.databaseName, ...summary }));
+    console.log(JSON.stringify({ database: db.databaseName, remindersCreated: reminders.created, ...summary }));
     if (summary.retried || summary.failed || summary.uncertain) process.exitCode = 1;
   } finally { await client.close(); }
 })().catch(() => { console.error('Email worker failed. Check database and Gmail configuration.'); process.exitCode = 1; });
