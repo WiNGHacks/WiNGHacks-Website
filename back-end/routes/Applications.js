@@ -7,7 +7,10 @@ const { requireAuth, requireAdmin, requirePortalAccess } = require('../middlewar
 const { fields, season, statuses, maxResumeBytes, validateAnswers, publicApplication } = require('../applications/definition');
 const profileStatus = { pending: 'Applied', in_review: 'Applied', accepted: 'Accepted', waitlisted: 'Waitlisted', rejected: 'Rejected' };
 const fail = (status, message, extra = {}) => Object.assign(new Error(message), { status, ...extra });
-const defaultDecisionReleaseAt = '2027-02-01T18:00:00.000Z';
+const defaultDecisionReleaseAt = process.env.DECISION_RELEASE_AT || '2027-02-01T18:00:00.000Z';
+if (!/(?:Z|[+-]\d{2}:\d{2})$/i.test(defaultDecisionReleaseAt) || !Number.isFinite(Date.parse(defaultDecisionReleaseAt))) {
+  throw new Error('DECISION_RELEASE_AT must be a valid timestamp with a timezone.');
+}
 function createApplicationRouter({ db = () => mongoose.connection.db, authenticate = requireAuth, authorizePortal = requirePortalAccess, authorizeAdmin = requireAdmin, startSession = () => mongoose.connection.startSession() } = {}) {
   const router = express.Router();
   const apps = () => db().collection('applications');

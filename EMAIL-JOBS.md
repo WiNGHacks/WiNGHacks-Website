@@ -1,5 +1,18 @@
 # Scheduled email jobs
 
+## Environment locations
+
+Local and production use the same setting names, but different database connections, Clerk instances, and URLs. Never copy a local env file wholesale into Render.
+
+- `back-end/.env`: local DevCluster connection (`hackathon_dev`), matching Clerk test keys, localhost URLs, portal/application settings, and Gmail OAuth credentials for local email tests.
+- `back-end/.env.development.local`: development database safety overlay required by `npm run dev`; keep `DB_URI`, `EXPECTED_DB_NAME`, `EXPECTED_DB_HOST`, `APPLICATION_SEASON`, and `APPLICATIONS_OPEN` consistent with `.env`.
+- `front-end/.env.local`: `REACT_APP_CLERK_PUBLISHABLE_KEY`, `REACT_APP_API_BASE_URL`, and `REACT_APP_PORTAL_ADMIN_ONLY`. The external `REACT_APP_APPLICATION_FORM` link is optional; leave it unset for the built-in form.
+- Render backend: `DB_URI`, matching live `CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`, `NODE_ENV`, `FRONT_END_URL`, `ALLOWED_ORIGINS`, `PORTAL_ADMIN_ONLY`, `APPLICATION_SEASON`, `APPLICATIONS_OPEN`, optional `APPLICATION_DEADLINE`, `DECISION_RELEASE_AT`, and `RSVP_DEADLINE`. Gmail credentials and reminder dates are not needed on this web service because GitHub sends the emails. `EXPECTED_DB_NAME` is only needed there if running database preparation scripts.
+- Render frontend: `REACT_APP_CLERK_PUBLISHABLE_KEY` (matching backend live instance), `REACT_APP_API_BASE_URL` (production backend URL), and `REACT_APP_PORTAL_ADMIN_ONLY` (matching backend preview mode). Rebuild after changing these.
+- GitHub `production-email` secrets: `DB_URI` (same production database as Render), `EMAIL`, `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`. Variables: `APPLICATION_SEASON`, `RSVP_DEADLINE`, `RSVP_REMINDER_DATES`. Defaults are in the workflow. `EMAIL_WORKER_EXPECTED_DB` and batch size are already set by the workflow.
+
+Unused legacy settings can be removed: `EMAIL_PASSWORD`, `LOGIN_URL`, `JWT_SECRET`, `DEV_EMAIL_VERIFICATION`, and old frontend login/signup/finduser/verification/send-email endpoint variables. `MIGRATION_CLERK_SECRET_KEY` is only used for an explicit one-time migration, not normal operation.
+
 Email delivery is stored in MongoDB's `email_jobs` collection. Each job has a unique idempotency key, scheduled time, state, attempt count, retry time, provider message ID, and a sanitized failure code. Workers atomically claim jobs, so overlapping runs do not send the same job twice.
 
 Supported states are `scheduled`, `sending`, `retrying`, `sent`, `failed`, `cancelled`, and `delivery_uncertain`. Confirmed failures retry with exponential delays up to one hour and stop after five attempts. A sending lock older than ten minutes becomes `delivery_uncertain` and is never automatically resent. Network failures during Gmail sending and failures recording a successful send also become uncertain.
@@ -9,6 +22,8 @@ Each email carries a stable RFC Message-ID: `<winghacks-JOB_ID@winghacks.com>`. 
 After checking, an administrator can POST `/email-jobs/JOB_ID/reconcile` with `outcome` (`sent` or `retry`) and a required `reason`. The authenticated organizer ID and explanation are recorded. A retry can cause a duplicate if the original message was accepted; use it only after reconciliation. A successful Gmail response means accepted for sending, not confirmed inbox delivery.
 
 ## Development tests
+
+Set `DECISION_RELEASE_AT` on the Render backend to an ISO timestamp with a timezone to change the default decision notification time shown to organizers. It defaults to `2027-02-01T18:00:00.000Z`. Organizers can override it per decision. Changing this variable requires a backend deploy and does not reschedule jobs already queued. The GitHub worker uses the scheduled time stored on each job, so it does not need this variable.
 
 ### Automatic RSVP reminders
 

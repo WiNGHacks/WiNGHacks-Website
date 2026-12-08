@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const express = require('express');
 const { MongoMemoryReplSet } = require('mongodb-memory-server');
 const { MongoClient, ObjectId } = require('mongodb');
+process.env.DECISION_RELEASE_AT = '2027-01-31T13:00:00-05:00';
 const { createApplicationRouter } = require('../routes/Applications');
 const { prepareApplications } = require('../applications/storage');
 const { fields, season } = require('../applications/definition');
@@ -27,6 +28,11 @@ async function request(path, method = 'GET', body, identity = 'user', headers = 
   const text = await response.text(); let data; try { data = JSON.parse(text); } catch { data = text; } return { status: response.status, data };
 }
 function validAnswers() { return Object.fromEntries(fields.map(f => [f.key, f.type === 'checkbox' ? true : f.options ? f.options[0] : f.key === 'graduationYear' ? '2028' : f.type === 'url' ? '' : 'Example answer'])); }
+test('organizer configuration uses the environment decision release default', async () => {
+  const result = await request('/config');
+  assert.equal(result.status, 200);
+  assert.equal(result.data.decisionReleaseAt, process.env.DECISION_RELEASE_AT);
+});
 test('complete application lifecycle preserves versions, ownership, and transactional status', async () => {
   assert.equal((await request('/me', 'GET', undefined, '')).status,401);
   assert.equal((await request('/admin')).status,403);
@@ -58,7 +64,7 @@ test('complete application lifecycle preserves versions, ownership, and transact
   const review = await request(`/admin/${doc._id}`,'PATCH',{revision:doc.revision,action:'review',status:'accepted',score:5,notes:'Private reviewer note',reason:'Review complete'},'admin'); assert.equal(review.status,200); doc = review.data;
   const queuedDecision = await db.collection('email_jobs').findOne({ idempotencyKey: `decision:${doc._id}:${doc.revision}` });
   assert.equal(queuedDecision.kind, 'decision_accepted');
-  assert.equal(queuedDecision.scheduledFor.toISOString(), '2027-02-01T18:00:00.000Z');
+  assert.equal(queuedDecision.scheduledFor.toISOString(), new Date(process.env.DECISION_RELEASE_AT).toISOString());
   assert.deepEqual(doc.reviews[0].reviewerProfile,{name:'Ada Admin',admin:true});
   assert.deepEqual(doc.audit.find(entry=>entry.type==='review').actorProfile,{name:'Ada Admin',admin:true});
   assert.equal((await db.collection('users').findOne({_id:user._id})).status,'Accepted');

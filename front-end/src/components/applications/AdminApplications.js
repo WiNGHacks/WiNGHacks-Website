@@ -26,7 +26,7 @@ function ApplicationDetail({ initial, config, api, user, onClose, onSaved }) {
   const [confirmation, setConfirmation] = useState(null);
   const [reason, setReason] = useState("");
   const localDate = value => value ? new Date(new Date(value).getTime() - new Date(value).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
-  const [decisionAt, setDecisionAt] = useState(localDate(config.decisionReleaseAt || '2027-02-01T18:00:00.000Z'));
+  const [decisionAt, setDecisionAt] = useState(localDate(config.decisionReleaseAt));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [errors, setErrors] = useState({});
@@ -38,7 +38,7 @@ function ApplicationDetail({ initial, config, api, user, onClose, onSaved }) {
   );
 
   const dirty =
-    decisionAt !== localDate(config.decisionReleaseAt || '2027-02-01T18:00:00.000Z') ||
+    decisionAt !== localDate(config.decisionReleaseAt) ||
     !same(answers, doc.answers) ||
     !!notes ||
     !!status ||
@@ -147,7 +147,7 @@ function ApplicationDetail({ initial, config, api, user, onClose, onSaved }) {
         setConfirmation({ decision: status, releaseAt: new Date(decisionAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) });
         setStatus('');
         setNotes('');
-        setDecisionAt(localDate(config.decisionReleaseAt || '2027-02-01T18:00:00.000Z'));
+        setDecisionAt(localDate(config.decisionReleaseAt));
       }
       setReason("");
       setPendingAction(null);
@@ -720,7 +720,7 @@ function ApplicationDetail({ initial, config, api, user, onClose, onSaved }) {
             <label>Decision email release <span className="admin-required" aria-hidden="true">*</span>
               <input className="admin-input" type="datetime-local" value={decisionAt} onChange={event => setDecisionAt(event.target.value)} required />
             </label>
-            <p>Shown in your local time. Default: February 1, 2027 at 1:00 PM EST.</p>
+            <p>Shown in your local time. You can change the release time for this decision.</p>
           </div>
         </div>
 
