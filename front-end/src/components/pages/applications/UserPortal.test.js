@@ -68,16 +68,17 @@ test('declined RSVP and unknown states are not represented as pending applicatio
 });
 test.each([
   ['Not Applied', 'n/a', 0], ['Applied', 'n/a', 1], ['Waitlisted', 'n/a', 2],
-  ['Rejected', 'n/a', 2], ['Accepted', 'n/a', 3], ['Accepted', 'yes', 3], ['Accepted', 'no', 3], ['unknown', 'n/a', -1],
-])('timeline follows %s / %s without inventing event attendance', (status, acceptedRSVP, expected) => {
+  ['Rejected', 'n/a', 2], ['Accepted', 'n/a', 3], ['Accepted', 'yes', 4], ['Accepted', 'no', 3], ['unknown', 'n/a', -1],
+])('timeline follows %s / %s and advances to event day only after confirmation', (status, acceptedRSVP, expected) => {
   const user = { ...profile, status, acceptedRSVP };
   expect(timelineStep(user)).toBe(expected);
   render(user, '/portal');
   const timeline = container.querySelector('[aria-label="Your hacker timeline"]');
   const released = ['Accepted', 'Waitlisted', 'Rejected'].includes(status);
-  const visibleStep = released ? 2 : expected;
+  const visibleStep = expected;
   expect(timeline.querySelectorAll('.is-complete')).toHaveLength(Math.max(0, visibleStep));
   expect(timeline.querySelectorAll('[aria-current="step"]')).toHaveLength(visibleStep < 0 ? 0 : 1);
+  if (visibleStep >= 0) expect(timeline.querySelector('[aria-current="step"] h3').textContent).toBe(['Application', 'Application review', 'Decision released', 'Confirm attendance', 'Event day'][visibleStep]);
   expect(container.querySelector('[aria-label="Application status"]')).toBeNull();
   if (released) {
     expect(container.textContent).not.toContain(applicationState(user).label);

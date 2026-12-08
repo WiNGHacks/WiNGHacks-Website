@@ -78,7 +78,7 @@ export function applicationState(user) {
 }
 
 export function timelineStep(user) {
-  if (user.status === "Accepted") return 3;
+  if (user.status === "Accepted") return user.acceptedRSVP === "yes" ? 4 : 3;
   if (["Waitlisted", "Rejected"].includes(user.status)) return 2;
   if (user.status === "Applied") return 1;
   return user.status === "Not Applied" ? 0 : -1;
@@ -86,9 +86,7 @@ export function timelineStep(user) {
 
 function Information({ user, openApplication }) {
   const decisionReleased = ['Accepted', 'Waitlisted', 'Rejected'].includes(user.status);
-  // All outcomes share the same visible milestone so progress cannot reveal
-  // acceptance before the hacker opens the Application tab.
-  const currentStep = decisionReleased ? 2 : timelineStep(user);
+  const currentStep = timelineStep(user);
   const milestones = [
     ["Application", "Complete your hacker application when applications open."],
     [

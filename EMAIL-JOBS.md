@@ -1,5 +1,11 @@
 # Scheduled email jobs
 
+## Clerk authentication emails
+
+Clerk sends verification, password-reset, and account-security emails independently of this queue. The production new-device notification was disabled in Clerk on December 8, 2026 at the owner's request. Verification, reset-password, password-changed, account-locked, password-removed, and primary-email-changed notifications remain enabled.
+
+Matching meadow designs are stored in `back-end/emails/clerk-verification.revolvapp.html` and `back-end/emails/clerk-reset-password.revolvapp.html`. These are Clerk Revolvapp source templates, not application runtime HTML. Paste them into the corresponding template's source editor in Clerk and retain Delivered by Clerk. The verification design was checked in desktop and mobile previews, but saving it to Production was blocked by Clerk's current plan: Custom email templates requires an upgrade. No custom authentication template is live yet. Other Clerk security/invitation templates have the same plan restriction; the application/decision/RSVP templates in `templates.js` already share the meadow design.
+
 ## Environment locations
 
 Local and production use the same setting names, but different database connections, Clerk instances, and URLs. Never copy a local env file wholesale into Render.
