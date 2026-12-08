@@ -2,8 +2,9 @@ name: Send queued emails
 
 on:
   schedule:
-    # Offset from the top of the hour to reduce scheduling contention.
-    - cron: '*/10 * * * *'
+    # Every 10 minutes at :03, :13, :23, :33, :43, and :53 UTC.
+    # Avoid the top of the hour; GitHub schedules can still be delayed or dropped.
+    - cron: '3-59/10 * * * *'
   workflow_dispatch:
 
 permissions:
