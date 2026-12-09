@@ -65,6 +65,10 @@ The current scale uses 25-item server pagination and escaped search across names
 
 ## Validation
 
+Answer limits use character counts (`maxLength`) shared by backend configuration and frontend fields, not word counts. Main short answers allow 2,500 characters; the optional accessibility answer allows 2,000. The frontend truncates over-limit input and the backend rejects it independently, including a single long unbroken word. No 300-word limit applies.
+
+The backend uses Node.js 22.x, including local development, Render, and the GitHub email worker. After dependency updates run `npm ci` in `back-end` before testing or starting it.
+
 `cd back-end && npm test` runs an ephemeral replica set for application integration tests; it never uses `DB_URI`. Tests cover ownership/admin gates, duplicate creation, concurrent save conflicts, validation, binary resumes, submission retries/locks, transactional profile decisions, reopening before and after a decision, and CSV escaping.
 
 `cd front-end && CI=true npm test -- --watchAll=false --runInBand` tests draft merge, failures, serialization, storage warnings, locked recovery, and existing auth/portal behavior. `npm run build` verifies production compilation.

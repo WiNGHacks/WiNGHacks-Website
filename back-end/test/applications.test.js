@@ -33,6 +33,14 @@ test('organizer configuration uses the environment decision release default', as
   assert.equal(result.status, 200);
   assert.equal(result.data.decisionReleaseAt, process.env.DECISION_RELEASE_AT);
 });
+
+test('answer limits count characters even for a single unbroken word', () => {
+  const { validateAnswers } = require('../applications/definition');
+  for (const field of fields.filter(field => field.type === 'textarea')) {
+    assert.equal(validateAnswers({ [field.key]: 'x'.repeat(field.maxLength) })[field.key], undefined);
+    assert.match(validateAnswers({ [field.key]: 'x'.repeat(field.maxLength + 1) })[field.key], /characters/);
+  }
+});
 test('complete application lifecycle preserves versions, ownership, and transactional status', async () => {
   assert.equal((await request('/me', 'GET', undefined, '')).status,401);
   assert.equal((await request('/admin')).status,403);

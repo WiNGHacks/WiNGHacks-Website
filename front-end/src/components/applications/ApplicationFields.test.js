@@ -24,6 +24,17 @@ const sampleFields = [
   { key: 'motivation', section: 'Short answers', label: 'Motivation', type: 'textarea', required: true },
 ];
 
+test('character counter and input limit enforce the configured limit for one long word', () => {
+  const onChange = jest.fn();
+  const field = { key: 'motivation', label: 'Motivation', type: 'textarea', maxLength: 2500 };
+  act(() => root.render(<ApplicationFields fields={[field]} answers={{ motivation: 'x'.repeat(2500) }} errors={{}} onChange={onChange} />));
+  const input = container.querySelector('textarea');
+  expect(input.maxLength).toBe(2500);
+  expect(container.textContent).toContain('2500');
+  act(() => Simulate.change(input, { target: { value: 'x'.repeat(2501) } }));
+  expect(onChange).toHaveBeenLastCalledWith('motivation', 'x'.repeat(2500));
+});
+
 test('AnswersReview keeps completed sections collapsed and expands incomplete sections', async () => {
   const onEdit = jest.fn();
   const answers = {
