@@ -322,6 +322,16 @@ export default function UserPortal() {
           </span>
         </Link>
         <p className="portal-sidebar-caption">Hacker portal</p>
+        <details className="portal-mobile-account">
+          <summary>Account</summary>
+          <div className="portal-mobile-account-menu">
+            <strong>{user.firstName || 'Hacker'}</strong>
+            <span>{user.email}</span>
+            <Link to="/">Back to WiNGHacks</Link>
+            <button type="button" onClick={logout}><FiLogOut aria-hidden="true" /> Sign out</button>
+            {logoutError && <p role="alert">{logoutError}</p>}
+          </div>
+        </details>
         <nav aria-label="Portal menu">
           <Link
             to="/portal"

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { FaSquareInstagram, FaLinkedin } from "react-icons/fa6";
 import { IoMdMail } from "react-icons/io";
 import logo from './pictures/2026_Logos/logo.png'
@@ -16,7 +16,7 @@ const Footer = () => {
                     <div className='column'>
                         <div className='text'>Made with ♥ by the WiNGHacks team</div>
                         <div>
-                            <a href="https://static.mlh.io/docs/mlh-code-of-conduct.pdf" style={{color: "#4da99e", fontWeight: "bold"}} className='link' target="_blank">MLH Code of Conduct</a>
+                            <a href="https://static.mlh.io/docs/mlh-code-of-conduct.pdf" style={{color: "#4da99e", fontWeight: "bold"}} className='link' target="_blank" rel="noopener noreferrer">MLH Code of Conduct</a>
                         </div>
 
                         <div>

@@ -3,7 +3,7 @@ import Carousel from 'react-multi-carousel';
 import 'react-multi-carousel/lib/styles.css';
 import { TrackList } from '../data/TrackList';
 
-const Track = ({}, ref) => {
+const Track = (_, ref) => {
   const responsive = {
     superLargeDesktop: { breakpoint: { max: 4000, min: 1300 }, items: 4, slidesToSlide: 3 },
     desktop:           { breakpoint: { max: 1300, min: 1000 }, items: 3, slidesToSlide: 2 },

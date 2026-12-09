@@ -2,7 +2,7 @@ import React, {useState, forwardRef} from 'react'
 import { SlArrowDown, SlArrowUp } from "react-icons/sl";
 import { SponsorList } from '../data/SponsorList';
 
-const Sponsors = ({}, ref) => {
+const Sponsors = (_, ref) => {
 
   const [openPDF, setOpenPDF] = useState(false)
 
@@ -104,7 +104,7 @@ const Sponsors = ({}, ref) => {
         <div>Sponsorship Packet</div>
       </button>
 
-      {openPDF? (<div><iframe src="SponsorshipPacket.pdf" width="70%" height="500px" />
+      {openPDF? (<div><iframe title="WiNGHacks sponsor information" src="SponsorshipPacket.pdf" width="70%" height="500px" />
         <button className='Button Button-sponsor-page' onClick={downloadPDF}>Download Me</button>
       </div>):(<div></div>)}
       

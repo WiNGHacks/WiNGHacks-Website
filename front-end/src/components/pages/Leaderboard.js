@@ -1,8 +1,8 @@
 import React, { useState, useEffect, forwardRef } from 'react';
 import axios from 'axios';
 
-const Leaderboard = ({}, ref) => {
-  const [leaderboardData, setLeaderboardData] = useState([]);
+const Leaderboard = (_, ref) => {
+  const [, setLeaderboardData] = useState([]);
 
   useEffect(() => {
     const fetchLeaderboardData = async () => {

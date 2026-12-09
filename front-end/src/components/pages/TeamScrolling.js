@@ -1,5 +1,4 @@
-import React,{useState, useEffect, forwardRef} from 'react'
-import logos from '../pictures/WiNGHacks_logo.png'
+import React,{useState} from 'react'
 
 import CommitteeMemberItem from './CommitteeMemberItem.js'
 import { MemberList } from '../data/MemberList.js'
@@ -19,7 +18,7 @@ export default function TeamScrolling() {
                 <div className='team-container'>
                     <div className='team-child-container-names'>
                       <div className='btn-committee-names'>
-                        {committeeNames.map((committeeName, index) =>{
+                        {committeeNames.map((committeeName) =>{
                           return <button onClick={() =>updateFilterCommittee(committeeName)}>{committeeName}</button>
                         }
                         )
@@ -29,7 +28,7 @@ export default function TeamScrolling() {
                     </div>
                     <div className='team-child-container-members'>
                       <ul className='members'>
-                        {MemberList.map((member, index) => {
+                        {MemberList.map((member) => {
                           if (member.committee_name === filterCommittee) {
                              return   ( <div>
                              <CommitteeMemberItem  name={member.name} 

@@ -267,7 +267,6 @@ button:hover {
   max-width: 600px;
 }
 
-@import "~react-image-gallery/styles/css/image-gallery.css";
 
 .Gallery {
   min-height: 35vh;

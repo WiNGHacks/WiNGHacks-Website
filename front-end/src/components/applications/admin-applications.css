@@ -185,3 +185,10 @@
 .admin-decision-confirmation > svg { flex-shrink: 0; margin-top: 2px; font-size: 20px; }
 .admin-decision-confirmation strong { font-size: 15px; text-transform: capitalize; }
 .admin-decision-confirmation p { margin: 6px 0 0; font-size: 13px; }
+
+@media (max-width: 900px) {
+  .admin-applications :is(input:not([type=checkbox]), select, textarea) { font-size: 16px; min-height: 48px; max-width: 100%; }
+  .admin-applications button { min-height: 44px; }
+  .admin-applications textarea { max-height: min(360px, 50svh); }
+  .admin-table-container { max-width: 100%; }
+}

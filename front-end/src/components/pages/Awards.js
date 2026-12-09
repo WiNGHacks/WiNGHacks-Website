@@ -1,12 +1,11 @@
 import React,{ forwardRef} from 'react'
 import Carousel from "react-multi-carousel";
 import "react-multi-carousel/lib/styles.css";
-import draggin from "../pictures/characters/draggin.png"
 import { AwardList } from '../data/AwardList';
 
 
 
-const Awards = ({}, ref) => {
+const Awards = (_, ref) => {
 
     const responsive = {
         superLargeDesktop: {
@@ -45,7 +44,7 @@ const Awards = ({}, ref) => {
                   {/* <p>
                       <button>Add to Cart</button>
                   </p> */} 
-                  <h6><a style={{color:'black'}}href={award.learnMore} target='_blank'>{award.sponsored}</a></h6>
+                  <h6><a style={{color:'black'}}href={award.learnMore} target='_blank' rel="noreferrer">{award.sponsored}</a></h6>
                   
               </div>
             </div>

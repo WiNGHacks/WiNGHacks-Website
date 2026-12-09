@@ -205,3 +205,20 @@ test('AnswersReview does not render literal "0" for checkbox fields with maxLeng
   const listText = container.querySelector('.application-review-list').textContent;
   expect(listText).not.toContain('*0');
 });
+
+test('accessible fields announce required state, error and character help together', () => {
+  const fields = [
+    { key: 'firstName', label: 'First name', type: 'text', required: true },
+    { key: 'motivation', label: 'Motivation', type: 'textarea', required: true, maxLength: 300 },
+    { key: 'schoolOther', label: 'Your school name', type: 'text' },
+  ];
+  act(() => root.render(<ApplicationFields fields={fields} answers={{ school: 'Other' }} errors={{ motivation: 'Required' }} onChange={jest.fn()} />));
+  expect(container.querySelector('#answer-firstName').getAttribute('autocomplete')).toBe('given-name');
+  expect(container.querySelector('#answer-schoolOther').getAttribute('aria-required')).toBe('true');
+  const textarea = container.querySelector('textarea');
+  expect(textarea.getAttribute('aria-required')).toBe('true');
+  expect(textarea.getAttribute('aria-invalid')).toBe('true');
+  for (const id of textarea.getAttribute('aria-describedby').split(' ')) {
+    expect(container.querySelector(`#${id}`)).not.toBeNull();
+  }
+});

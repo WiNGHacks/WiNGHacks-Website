@@ -1,5 +1,6 @@
 import React , {forwardRef} from 'react'
 import ImageGallery from "react-image-gallery";
+import "react-image-gallery/styles/css/image-gallery.css";
 
 import bny from '../pictures/2025_Gallery/bny.JPG'
 import codirectors from '../pictures/2025_Gallery/codirectors.JPG'
@@ -130,7 +131,7 @@ const images = [
 ]
 
 
-const GalleryWall = ({}, ref) => {
+const GalleryWall = (_, ref) => {
 
   return (
     <div ref = {el => ref.current = { ...ref.current, gallerywall: el }}>

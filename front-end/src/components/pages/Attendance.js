@@ -1,10 +1,11 @@
-import React, { useState, useEffect, forwardRef } from 'react';
+import React, { forwardRef } from 'react';
 
 const Attendance = forwardRef((props, ref) => {
   return (
     <div ref={el => ref && (ref.current = { ...ref.current, attendance: el })} style={styles.container}>
       <div style={styles.box}>
         <iframe
+          title="WiNGHacks attendance form"
           src="https://docs.google.com/forms/d/e/1FAIpQLSdwnGfsvj-5Su6lTPg4DjihHmxrYzDqtKy-jWDQKhQskOm9OA/viewform?embedded=true"
           width="100%"
           height="1453"

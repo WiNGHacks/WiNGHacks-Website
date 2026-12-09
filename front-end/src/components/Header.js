@@ -3,10 +3,7 @@ import React, {useState, forwardRef} from 'react'
 import { Link } from 'react-router-dom'
 import { FaBars, FaTimes } from "react-icons/fa";
 import logo from './pictures/2026_Logos/logo.png'
-import Popup from './pages/Popup'
-import AppCountDown from './AppCountDown';
-import { FaDiscord, FaInstagram, FaLinkedin} from "react-icons/fa";
-import { IoMdMail } from "react-icons/io";
+import { FaInstagram, FaLinkedin} from "react-icons/fa";
 
 
 const Header = (_, ref) => {
@@ -18,7 +15,7 @@ const Header = (_, ref) => {
 
     const [showNavbar, setShowNavbar] = useState(false);
 
-    const [openBanner, setOpenBanner] = useState(true)
+    const openBanner = true;
 
     const handleClick = (type) => {
       var currHeight = document.getElementById('navbar').offsetHeight + 10;
@@ -38,7 +35,6 @@ const Header = (_, ref) => {
       setShowNavbar(!showNavbar);
     };
 
-    var currNavbarHeight = document?.getElementById('navbar')?.offsetHeight;
 
     return (
       <div style={{position: "relative"}}>
@@ -52,7 +48,7 @@ const Header = (_, ref) => {
       <div className = {showNavbar ? "links links-open" : "links"}>
       <a id="mlh-trust-badge" className='mlh-banner-mobile' 
         href="https://mlh.io/na?utm_source=na-hackathon&utm_medium=TrustBadge&utm_campaign=2026-season&utm_content=blue" 
-        target="_blank">
+        target="_blank" rel="noopener noreferrer">
           <img src="https://s3.amazonaws.com/logged-assets/trust-badge/2026/mlh-trust-badge-2026-blue.svg" 
               alt="Major League Hacking 2024 Hackathon Season" style={{width:100 + '%'}}/>
       </a>
@@ -105,7 +101,7 @@ const Header = (_, ref) => {
     <div>
     <a id="mlh-trust-badge" className='mlh-banner' 
         href="https://mlh.io/na?utm_source=na-hackathon&utm_medium=TrustBadge&utm_campaign=2026-season&utm_content=blue" 
-        target="_blank">
+        target="_blank" rel="noopener noreferrer">
           <img src="https://s3.amazonaws.com/logged-assets/trust-badge/2026/mlh-trust-badge-2026-blue.svg" 
               alt="Major League Hacking 2024 Hackathon Season" style={{width:100 + '%'}}/>
       </a>

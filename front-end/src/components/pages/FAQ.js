@@ -4,9 +4,6 @@ import { Collapse } from 'antd';
 
 const { Panel } = Collapse;
 
-const text = `
-  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Hac habitasse platea dictumst vestibulum rhoncus est pellentesque elit ullamcorper. Enim sed faucibus turpis in eu mi. Porttitor lacus luctus accumsan tortor posuere.
-`;
 
 const items = [
   {
@@ -84,8 +81,8 @@ const items = [
 
 ];
 
-const FAQ = React.FC = ({}, ref) => {
-  const onChange = (key) => {
+const FAQ = React.FC = (_, ref) => {
+  const onChange = () => {
     // console.log(key);
   }
 

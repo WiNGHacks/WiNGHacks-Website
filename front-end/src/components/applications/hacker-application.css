@@ -886,15 +886,30 @@
   flex-shrink: 0;
 }
 
+ .hacker-application .application-dropzone { width: 100%; }
 @media (max-width: 800px) {
   .hacker-application .application-fields { grid-template-columns: 1fr; }
-  .hacker-application .application-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
-@media (max-width: 440px) {
-  .hacker-application .application-steps { grid-template-columns: 1fr; }
-  .hacker-application .application-actions > button { width: 100%; }
-  .hacker-application .application-actions > .primary { margin-left: 0; }
-  .hacker-application .application-review > div { grid-template-columns: 1fr; gap: 8px; }
-  .hacker-application .application-review-resume-row { grid-template-columns: 1fr; gap: 8px; }
+@media (max-width: 900px) {
+  .hacker-application .application-card { padding: 20px 16px; border-radius: 18px; }
+  .hacker-application .application-steps { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+  .hacker-application .application-steps button { justify-content: center; min-height: 48px; padding: 8px 0; }
+  .hacker-application .application-steps button > span:last-child:not(.application-step-number) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .hacker-application :is(input:not([type=checkbox]), select, textarea) { font-size: 16px; line-height: 1.5; min-height: 48px; }
+  .hacker-application textarea { min-height: 144px; max-height: min(360px, 50svh); }
+  .hacker-application button { min-height: 44px; }
+  .hacker-application .application-review-edit-btn { min-width: 44px; }
+  .hacker-application .application-agreements-card { padding: 20px 16px; }
+  .hacker-application .application-checkbox-row label { min-height: 44px; padding-block: 8px; }
+  .hacker-application .application-accordion-header { gap: 10px; flex-wrap: wrap; }
+  .hacker-application .application-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .hacker-application .application-actions > button { width: 100%; padding-inline: 10px; }
+  .hacker-application .application-actions > .primary { grid-column: 1 / -1; margin-left: 0; }
+  .hacker-application .application-review-row, .hacker-application .application-review-resume-row { grid-template-columns: 1fr; gap: 8px; }
+  .hacker-application .application-review-val, .hacker-application .application-resume-file-name { overflow-wrap: anywhere; }
+  .hacker-application .application-resume-uploaded-card { flex-direction: column; align-items: stretch; }
+  .hacker-application .application-resume-uploaded-main { min-width: 0; }
+  .hacker-application .application-resume-uploaded-actions { flex-wrap: wrap; }
+  .hacker-application .application-dropzone { padding: 28px 14px; }
+  .hacker-application .application-alert.application-alert-bottom { flex-wrap: wrap; gap: 12px; }
 }

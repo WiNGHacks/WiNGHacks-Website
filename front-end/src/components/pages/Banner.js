@@ -1,7 +1,7 @@
-import React , {forwardRef, useState} from 'react'
+import React , {forwardRef} from 'react'
 import banner from '../pictures/2026_Logos/banner.gif'
 
-const Banner = ({}, ref) => {
+const Banner = (_, ref) => {
 
   return (
     <div ref = {el => ref.current = { ...ref.current, home: el }}>

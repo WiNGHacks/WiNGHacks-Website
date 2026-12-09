@@ -47,6 +47,7 @@ export function ApplicationFields({
         const charCount = typeof val === 'string' ? val.length : 0;
         const hasError = !!errors[f.key];
         const isCheckbox = f.type === 'checkbox';
+        const isRequired = Boolean(f.required || (f.key === 'schoolOther' && answers.school === 'Other') || (f.key === 'pronounsOther' && answers.pronouns === 'Prefer to self-describe'));
 
         // Hide schoolOther unless school === 'Other'
         if (f.key === 'schoolOther' && answers.school !== 'Other') return null;
@@ -68,6 +69,7 @@ export function ApplicationFields({
                   disabled={disabled}
                   onChange={e => onChange(f.key, e.target.checked)}
                   aria-invalid={hasError}
+                  aria-required={isRequired}
                   aria-describedby={hasError ? `error-${f.key}` : undefined}
                 />
                 <label htmlFor={id}>
@@ -128,6 +130,7 @@ export function ApplicationFields({
                 disabled={disabled}
                 onChange={e => onChange(f.key, e.target.value)}
                 aria-invalid={hasError}
+                aria-required={isRequired}
                 aria-describedby={hasError ? `error-${f.key}` : undefined}
               >
                 <option value="">Choose one</option>
@@ -146,7 +149,8 @@ export function ApplicationFields({
                 disabled={disabled}
                 onChange={e => handleInputChange(f, e)}
                 aria-invalid={hasError}
-                aria-describedby={`help-${f.key}`}
+                aria-required={isRequired}
+                aria-describedby={[`help-${f.key}`, hasError && `error-${f.key}`].filter(Boolean).join(' ')}
               />
             ) : (
               <input
@@ -155,6 +159,7 @@ export function ApplicationFields({
                 value={val}
                 maxLength={charLimit}
                 inputMode={f.key === 'graduationYear' ? 'numeric' : undefined}
+                autoComplete={{firstName: 'given-name', lastName: 'family-name', city: 'address-level2', country: 'country-name'}[f.key]}
                 pattern={f.key === 'graduationYear' ? '[0-9]*' : undefined}
                 placeholder={
                   f.key === 'graduationYear'
@@ -170,6 +175,7 @@ export function ApplicationFields({
                 disabled={disabled}
                 onChange={e => handleInputChange(f, e)}
                 aria-invalid={hasError}
+                aria-required={isRequired}
                 aria-describedby={hasError ? `error-${f.key}` : undefined}
               />
             )}

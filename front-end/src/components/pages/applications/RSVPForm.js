@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import ClipLoader from "react-spinners/ClipLoader";
 import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import { useApi } from "../../auth/SessionProvider";
@@ -22,6 +22,12 @@ export default function RSVPForm({ setAlreadyRSVP, setRSVPStatus }) {
     return () => { active = false; };
   }, [api]);
   const [step, setStep] = useState(1);
+  const stepHeading = useRef(null);
+  const previousStep = useRef(step);
+  useEffect(() => {
+    if (previousStep.current !== step) stepHeading.current?.focus();
+    previousStep.current = step;
+  }, [step]);
   const [selectedRSVP, setSelectedRSVP] = useState("");
   const [shirtSize, setShirtSize] = useState("");
   const [mealPreference, setMealPreference] = useState([]);
@@ -95,7 +101,7 @@ export default function RSVPForm({ setAlreadyRSVP, setRSVPStatus }) {
       <form id="msform" onSubmit={(event) => event.preventDefault()}>
         {step === 1 && (
           <fieldset className="rsvp-welcome">
-            <legend>Congratulations! 🥳 🎉</legend>
+            <legend ref={stepHeading} tabIndex={-1}>Congratulations! 🥳 🎉</legend>
             <p className="rsvp-intro">
               You’ve been accepted to WiNGHacks! We’re excited to see what
               you’ll create and accomplish. Please confirm your attendance
@@ -149,7 +155,7 @@ export default function RSVPForm({ setAlreadyRSVP, setRSVPStatus }) {
 
         {step === 2 && (
           <fieldset>
-            <legend>Event preferences</legend>
+            <legend ref={stepHeading} tabIndex={-1}>Event preferences</legend>
             <div className="rsvp-field">
               <label htmlFor="rsvp-shirt">
                 Shirt size <span aria-hidden="true">*</span>
@@ -224,7 +230,7 @@ export default function RSVPForm({ setAlreadyRSVP, setRSVPStatus }) {
 
         {step === 3 && (
           <fieldset>
-            <legend>Agreements</legend>
+            <legend ref={stepHeading} tabIndex={-1}>Agreements</legend>
             <div className="rsvp-agreements">
               <label>
                 <input

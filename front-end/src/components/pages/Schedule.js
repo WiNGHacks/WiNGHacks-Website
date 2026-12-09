@@ -1,7 +1,7 @@
 import React, { forwardRef, useState } from "react";
 import { scheduleData, tabLabels } from "../data/ScheduleData";
 
-const Schedule = ({}, ref) => {
+const Schedule = (_, ref) => {
   const [activeTab, setActiveTab] = useState("day1");
   const events = scheduleData[activeTab];
 

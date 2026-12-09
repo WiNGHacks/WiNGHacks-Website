@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { FaTimes } from "react-icons/fa";
 import ladyGIF from "../pictures/characters/littleLady.gif"
 
-const Popup = ({}, ref) => {
+const Popup = () => {
   const [openModal, setOpenModal] = useState(true)
 
   return (
@@ -27,7 +27,7 @@ const Popup = ({}, ref) => {
           </div> */}
           <div className="footer">
             {/* <button>Continue</button> */}
-            <Link to={process.env.REACT_APP_APPLICATION_FORM} target="_blank" className = "apply button-glow" onClick={() => {
+            <Link to={process.env.REACT_APP_APPLICATION_FORM || '/signup'} target="_blank" rel="noopener noreferrer" className = "apply button-glow" onClick={() => {
                 setOpenModal(false);
               }}>
               APPLY NOW

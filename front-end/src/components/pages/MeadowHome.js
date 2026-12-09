@@ -80,18 +80,6 @@ const faqs = [
   ],
 ];
 
-function Sparkle({ className = "" }) {
-  return (
-    <svg
-      className={`meadow-sparkle ${className}`}
-      viewBox="0 0 100 100"
-      aria-hidden="true"
-    >
-      <path d="M50 3 Q57 35 70 18 Q67 40 97 50 Q65 58 82 74 Q60 68 50 97 Q42 65 24 83 Q33 60 3 50 Q35 42 18 24 Q40 32 50 3Z" />
-    </svg>
-  );
-}
-
 function Flower({ active, member }) {
   const portraitRef = useRef(null);
   const [portraitVisible, setPortraitVisible] = useState(false);
@@ -674,7 +662,7 @@ export default function MeadowHome() {
             </a>
           </div>
           <div className="memory-board">
-            <picture className="memory-board-art" aria-hidden="true">
+            <picture className="memory-board-art">
               <source media="(max-width: 640px)" srcSet={bulletinMobile} />
               <img src={bulletinWide} alt="" loading="lazy" decoding="async" />
             </picture>

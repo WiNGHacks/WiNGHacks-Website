@@ -156,18 +156,19 @@ export default function HackerApplication() {
       const hasMissingCheckboxes = missingRequired.some(f => f.type === 'checkbox');
 
       setTimeout(() => {
+        const behavior = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
         if (hasMissingCheckboxes) {
           const agreementsEl = document.querySelector('.application-agreements-card');
           if (agreementsEl) {
-            agreementsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            agreementsEl.scrollIntoView({ behavior, block: 'center' });
             return;
           }
         }
         const firstError = document.querySelector('.application-review-error-text, [aria-invalid=true]');
         if (firstError) {
-          firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          firstError.scrollIntoView({ behavior, block: 'center' });
         } else {
-          stepHeading.current?.scrollIntoView({ behavior: 'smooth' });
+          stepHeading.current?.scrollIntoView({ behavior });
         }
       }, 60);
       return;
@@ -269,6 +270,7 @@ export default function HackerApplication() {
                 type="button"
                 key={name}
                 aria-current={step === index ? 'step' : undefined}
+                aria-label={`Step ${index + 1}: ${name}`}
                 onClick={() => setStep(index)}
               >
                 <span className="application-step-number" aria-hidden="true">{index + 1}</span>
@@ -310,7 +312,9 @@ export default function HackerApplication() {
                 />
 
                 {!store.doc.resume ? (
-                  <div
+                  <button
+                    type="button"
+                    disabled={disabled}
                     className={`application-dropzone ${isDragging ? 'is-dragging' : ''}`}
                     onClick={() => !disabled && fileInputRef.current?.click()}
                     onDragOver={e => {
@@ -328,24 +332,17 @@ export default function HackerApplication() {
                       const file = e.dataTransfer.files?.[0];
                       handleResumeFile(file);
                     }}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={e => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        fileInputRef.current?.click();
-                      }
-                    }}
                     aria-label="Upload resume PDF. Drag and drop or browse files."
+                    aria-describedby={resumeError || errors.resume ? 'error-resume' : undefined}
                   >
-                    <div className="application-dropzone-inner">
+                    <span className="application-dropzone-inner">
                       <FiUpload className="application-dropzone-icon" aria-hidden="true" />
-                      <p className="application-dropzone-prompt">Drag & Drop or browse files</p>
-                      <p className="application-dropzone-hint">
+                      <span className="application-dropzone-prompt">Drag & Drop or browse files</span>
+                      <span className="application-dropzone-hint">
                         PDF only – max {Math.round((config?.maxResumeBytes || 512 * 1024) / 1024)} KB
-                      </p>
-                    </div>
-                  </div>
+                      </span>
+                    </span>
+                  </button>
                 ) : (
                   <div className="application-resume-uploaded-card">
                     <div className="application-resume-uploaded-main">

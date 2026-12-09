@@ -1036,7 +1036,7 @@ function AdminWorkspace() {
           </div>
 
           {/* Table List View */}
-          <div className="admin-table-container">
+          <div className="admin-table-container" role="region" aria-label="Applications table. Scroll horizontally to see all columns." tabIndex={0}>
             <table className="admin-table">
               <thead>
                 <tr>

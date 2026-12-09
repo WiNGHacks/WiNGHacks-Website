@@ -5,6 +5,12 @@ The goal of our hackathon is to create a welcoming learning and growing environm
 
 ## Local development
 
+Use Node.js 22.x and run `npm ci` in each app directory after pulling dependency changes. The frontend uses Vite for builds and local serving, with standalone Jest and ESLint. Existing `REACT_APP_*` environment names are preserved; no Render environment renaming is needed.
+
+Render frontend settings remain: root directory `front-end`, build command `npm ci && npm run build`, publish directory `build`. Keep the existing SPA rewrite to `/index.html` for direct portal links. Build tools must be installed during the static-site build (do not use `--omit=dev`). `npm run build` checks lint with zero warnings before building. `npm test -- --runInBand` runs the build-configuration check and React tests.
+
+The frontend no longer includes unused Google API/email packages or Create React App's obsolete build chain. The package overrides keep the test coverage/glob dependency chain on patched versions; verify both `npm audit` and tests before changing them. Source HTML now lives at `front-end/index.html`; public images remain in `front-end/public`.
+
 Start the backend and frontend in separate terminals:
 
 ```sh
