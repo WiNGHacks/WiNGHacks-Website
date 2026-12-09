@@ -66,7 +66,7 @@ function createSubmitRsvp({ rsvps = RSVP, users = Users, transact = transaction,
                     mlhSendEmail: req.body.mlhSendEmail === true,
                     shirtSize,
                 } },
-                { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true, session },
+                { upsert: true, returnDocument: 'after', runValidators: true, setDefaultsOnInsert: true, session },
             );
         }
 
@@ -75,7 +75,7 @@ function createSubmitRsvp({ rsvps = RSVP, users = Users, transact = transaction,
         profile = await users.findOneAndUpdate(
             { _id: req.user._id, status: 'Accepted' },
             { $set: { acceptedRSVP } },
-            { new: true, session },
+            { returnDocument: 'after', session },
         );
         if (!profile) throw Object.assign(new Error('Application status changed.'), { status: 409 });
         if (acceptedRSVP === 'no') {

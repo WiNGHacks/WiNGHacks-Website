@@ -85,6 +85,28 @@ DOTENV_CONFIG_PATH=.env.development.local npm run email:work
 
 The overlay must contain the development DB_URI; shared Gmail settings are loaded from the backend .env by dotenv. This command sends all due jobs in the selected development database. The frontend and backend must be running to submit and use organizer controls, but the worker command itself is independent.
 
+## Isolated application-day stress test
+
+### Authentication and Render timing
+
+The backend caches Clerk identity responses for 30 seconds per user (up to 2,000 entries per process), sharing simultaneous lookups. Every request still verifies its session through Clerk middleware and reads current MongoDB permissions. Email eligibility changes can take up to 30 seconds to appear; expired cache entries are never reused when Clerk fails. Restarts clear this in-memory cache.
+
+Set backend `PERFORMANCE_LOGS=true` temporarily on Render to log `request_timing` (total/profile/Clerk identity milliseconds) and inspect `startup_timing` events for database connection and readiness. Route templates are logged without query strings or user IDs. Turn request logging off after measurement. The public `/health` endpoint bypasses Clerk and responds only after database initialization has completed. Configure Render's health-check path to `/health`.
+
+After deploying, run `node scripts/probe-health.js https://winghacks-backend.onrender.com 5` from `back-end`. The first result versus the following requests helps distinguish startup delay from warm response latency. A genuine idle/cold test requires confirmed Render spin-down; other traffic or health monitors can prevent it. Startup logs measure application initialization, not Render's preceding allocation delay. Compare authenticated `/users/me` timings separately using a normal browser session. Do not paste session tokens into logs or commands.
+
+For a controlled hosted load test, first provision a disposable staging backend and database with development Clerk keys and an email sink. Do not expose the isolated harness's simulated-auth middleware on a public service. Agree on request/concurrency limits and use designated staging accounts before generating hosted traffic. The local stress test below does not measure Render capacity.
+
+From `back-end`, run `npm run test:stress -- 500 50` (applicants, concurrent user flows), or `npm run test:stress -- 1000 100` for a larger burst. Node 22 and development dependencies are required. The first run may download a MongoDB test binary.
+
+This script starts a disposable local MongoDB replica set and a loopback HTTP server. It does not load `.env`, use Atlas or Clerk, or send real email. Synthetic identities exercise the actual application routes and transactional RSVP handler. Temporary database files are removed on normal completion or failure.
+
+The population includes registered users without applications, drafts, pending reviews, waitlisted/rejected applicants, and accepted applicants with pending/yes/no attendance responses. Checks cover 100 KB resume uploads, repeated submissions and RSVPs, conflicting saves, organizer pagination, profile/application consistency, four concurrent queue workers, delayed decisions, and idempotent reminders. Output includes request latency percentiles; any failed assertion exits nonzero.
+
+This is a local backend integrity and burst test, not a production capacity guarantee. Clerk authentication/rate limits, Render CPU/memory and cold starts, Atlas network latency, real PDF rendering, browser/mobile performance, and Gmail delivery quotas need separate staging or controlled live validation. Synthetic PDF bytes test upload/storage, not PDF readability.
+
+December 9, 2026 local result: 1,000 applicants / 100 concurrent flows passed, with 800 submissions, 700 decisions, 400 RSVP responses, and 1,900 simulated deliveries. Submission p95 was 126 ms; RSVP p95 was 102 ms; organizer-list p95 was 360 ms. These are workstation measurements, not service-level targets. The 48-test backend suite also passed, including uncertain-delivery and abandoned-worker-lock checks.
+
 ## GitHub Actions production scheduler
 
 The workflow `.github/workflows/email-worker.yml` runs on main every ten minutes (at minutes 7, 17, 27, 37, 47, and 57 UTC) and supports manual runs. GitHub may delay scheduled runs. Its concurrency group waits instead of cancelling an active email send.

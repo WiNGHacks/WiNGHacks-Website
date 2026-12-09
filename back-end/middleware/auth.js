@@ -1,6 +1,9 @@
 const { getAuth, clerkClient } = require('@clerk/express');
 const Users = require('../models/Users');
 const { isEduEmail } = require('./eduEmail');
+const { performance } = require('node:perf_hooks');
+const { createIdentityCache } = require('./identity-cache');
+const getCachedIdentity = createIdentityCache({ load: id => clerkClient.users.getUser(id) });
 
 class ProfileError extends Error {
     constructor(status, code, message) {
@@ -12,10 +15,11 @@ class ProfileError extends Error {
 
 // The caller must supply an identity already verified by Clerk middleware.
 // Never link a legacy account by an email or MongoDB ID supplied by the browser.
-async function resolveProfile(clerkUserId, { users = Users, getClerkUser = id => clerkClient.users.getUser(id) } = {}) {
-    // Recheck Clerk on every authenticated request so changing the primary
-    // address cannot bypass the policy through an existing MongoDB profile.
+async function resolveProfile(clerkUserId, { users = Users, getClerkUser = getCachedIdentity, timings } = {}) {
+    // Identity eligibility can be up to 30 seconds old. Failed refreshes fail closed.
+    const identityStarted = performance.now();
     const identity = await getClerkUser(clerkUserId);
+    if (timings) timings.clerkIdentityMs = Math.round(performance.now() - identityStarted);
     if (identity.id !== clerkUserId) throw new Error('Clerk identity mismatch');
     const primaryEmail = identity.emailAddresses.find(email => email.id === identity.primaryEmailAddressId);
     if (primaryEmail?.verification?.status !== 'verified') {
@@ -54,8 +58,10 @@ function createRequireAuth({ readAuth = getAuth, getProfile = resolveProfile } =
         const { userId, sessionId } = readAuth(req);
         // Session identities only: machine/API-key tokens cannot access hacker data.
         if (!userId || !sessionId) return res.status(401).json({ message: 'Authentication required' });
+        const started = performance.now();
         try {
-            req.user = await getProfile(userId);
+            req.user = await getProfile(userId, { timings: res.locals?.timings });
+            if (res.locals?.timings) res.locals.timings.profileMs = Math.round(performance.now() - started);
             next();
         } catch (error) {
             if (error instanceof ProfileError) {

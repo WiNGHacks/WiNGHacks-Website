@@ -18,7 +18,8 @@
     "applications:prepare": "node scripts/prepare-applications.js --execute",
     "dev:seed": "node scripts/seed-development.js",
     "email:work": "node scripts/process-email-jobs.js",
-    "email:test": "node scripts/test-email-jobs.js"
+    "email:test": "node scripts/test-email-jobs.js",
+    "test:stress": "node scripts/stress-portal.js"
   },
   "author": "",
   "license": "ISC",
