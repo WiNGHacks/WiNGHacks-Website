@@ -166,15 +166,11 @@ function Information({ user, openApplication }) {
           <div className="portal-section-heading">
             <div>
               <h2>Event location</h2>
-              <p>University of Florida · Gainesville, Florida</p>
+              <p>University of Florida · Newell Hall</p>
             </div>
             <FiMapPin aria-hidden="true" />
           </div>
           <PortalLocation />
-          <p className="portal-small">
-            The pin marks Newell Hall. Room and event check-in details will be
-            shared here.
-          </p>
         </section>
       </div>
     </>
@@ -419,9 +415,6 @@ export default function UserPortal() {
             </section>
           )
         )}
-        <footer className="portal-footer">
-          A little space to grow. Made with care by WiNGHacks.
-        </footer>
       </main>
     </div>
   );
