@@ -1,10 +1,10 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const { requireAuth, requireAdmin } = require('../middleware/auth');
-const { createGmailMailer } = require('../services/gmail');
+const { createMailer } = require('../services/mailer');
 const { states, processDueEmailJobs, retryEmailJob, cancelEmailJob, reconcileEmailJob } = require('../emails/jobs');
 
-function createEmailJobsRouter({ db = () => mongoose.connection.db, mailer = createGmailMailer() } = {}) {
+function createEmailJobsRouter({ db = () => mongoose.connection.db, mailer = createMailer() } = {}) {
   const router = express.Router();
   router.use(requireAuth, requireAdmin, (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 

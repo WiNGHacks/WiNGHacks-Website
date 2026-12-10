@@ -18,9 +18,7 @@ function read(file) {
 }
 
 const frontend = read(frontendPath);
-const backend = read(backendPath);
-const database = read(databasePath);
-// React Scripts preserves values already exported by the shell, so validate
+// Vite preserves values already exported by the shell, so validate
 // those effective values rather than trusting the file alone.
 const effectivePublishableKey =
   process.env.REACT_APP_CLERK_PUBLISHABLE_KEY || frontend.REACT_APP_CLERK_PUBLISHABLE_KEY;
@@ -30,6 +28,16 @@ const effectiveApiBaseUrl =
 if (!effectivePublishableKey?.startsWith('pk_test_')) {
   stop('frontend Clerk key must belong to a development instance');
 }
+if (process.argv.includes('--staging')) {
+  if (effectiveApiBaseUrl !== 'https://winghacks-website-z1tf.onrender.com' &&
+      effectiveApiBaseUrl !== 'https://winghacks-website-z1tf.onrender.com/') {
+    stop('staging mode must use https://winghacks-website-z1tf.onrender.com');
+  }
+  console.log('Staging environment verified: hosted staging API and Clerk development key');
+  process.exit(0);
+}
+const backend = read(backendPath);
+const database = read(databasePath);
 if (effectivePublishableKey !== backend.CLERK_PUBLISHABLE_KEY) {
   stop('frontend and backend must use the same Clerk development instance');
 }

@@ -19,6 +19,7 @@
   "scripts": {
     "prestart": "node scripts/verify-local-env.cjs",
     "start": "vite --host 127.0.0.1 --port 3000 --strictPort",
+    "start:staging": "node scripts/verify-local-env.cjs --staging && vite --host 127.0.0.1 --port 3000 --strictPort",
     "start:check": "node scripts/verify-local-env.cjs",
     "build": "npm run lint && vite build",
     "test": "node --test scripts/vite-config.test.mjs && jest",
