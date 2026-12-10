@@ -10,6 +10,53 @@
   color: var(--ink);
 }
 
+.hacker-application .application-closed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(24px, 5vw, 56px) 20px;
+  text-align: center;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.hacker-application .application-closed-art {
+  display: block;
+  width: min(100%, 320px);
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  margin-bottom: 24px;
+}
+
+.hacker-application .application-closed h2 {
+  max-width: 25ch;
+  margin: 0;
+  font-family: MeadowFriendly, sans-serif;
+  font-size: clamp(24px, 4vw, 32px);
+  line-height: 1.25;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.hacker-application .application-closed p {
+  max-width: 34ch;
+  margin: 12px 0 24px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #52634a;
+}
+
+.hacker-application .application-closed button {
+  min-height: 44px;
+}
+
+.hacker-application .application-closed button:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 4px;
+}
+
 .hacker-application .application-card {
   background: var(--paper);
   border: 1px solid var(--line);

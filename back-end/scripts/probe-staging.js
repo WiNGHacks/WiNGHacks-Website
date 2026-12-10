@@ -26,7 +26,7 @@ async function main() {
                 const start = performance.now();
                 try {
                     const response = await fetch(origin + paths[index % paths.length], {
-                        headers: { Authorization: `Bearer ${tokens[index % tokens.length]}`, Accept: 'application/json' },
+                        headers: { Authorization: `Bearer ${tokens[index % tokens.length]}`, Accept: 'application/json', Origin: 'http://localhost:3000' },
                         redirect: 'error', signal: AbortSignal.timeout(15000),
                     });
                     const body = await response.text();

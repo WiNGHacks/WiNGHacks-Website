@@ -182,15 +182,16 @@ function Information({ user, openApplication }) {
 }
 
 function Application({ user, state, refresh, refreshing, error, onRSVP }) {
+  const [applicationClosed, setApplicationClosed] = useState(false);
   const needsRSVP =
     user.status === "Accepted" && !["yes", "no"].includes(user.acceptedRSVP);
   return (
     <>
       <div className="portal-page-heading">
         <h1>My application</h1>
-        <p>Tell us a bit about yourself and what brings you to WiNGHacks!</p>
+        {!applicationClosed && <p>Tell us a bit about yourself and what brings you to WiNGHacks!</p>}
       </div>
-      <section
+      {!applicationClosed && <section
         className={`portal-application-banner portal-application-status ${state.tone}`}
         aria-label="Application status"
       >
@@ -206,7 +207,7 @@ function Application({ user, state, refresh, refreshing, error, onRSVP }) {
           <FiRefreshCw aria-hidden="true" />
           {refreshing ? "Checking…" : "Refresh status"}
         </button>
-      </section>
+      </section>}
       {error && (
         <p className="portal-error" role="alert">
           {error}
@@ -250,7 +251,7 @@ function Application({ user, state, refresh, refreshing, error, onRSVP }) {
           />
         </section>
       )}
-      <HackerApplication />
+      <HackerApplication onClosedChange={setApplicationClosed} />
     </>
   );
 }

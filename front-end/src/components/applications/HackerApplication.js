@@ -5,8 +5,22 @@ import { DraftStore, backups } from './draftStore';
 import { ApplicationFields, AnswersReview } from './ApplicationFields';
 import './applications.css';
 import './hacker-application.css';
+import sleepingGator from '../pictures/meadow/gator-sleeping.webp';
 
-export default function HackerApplication() {
+export function ApplicationsClosed({ onCheckAgain }) {
+  return (
+    <section className="hacker-application application-shell" aria-label="Application availability">
+      <div className="application-closed" role="status">
+        <img src={sleepingGator} width="1536" height="1024" alt="" className="application-closed-art" />
+        <h2>Applications are currently closed</h2>
+        <p>Our meadow is taking a little rest. Come back later!</p>
+        <button type="button" onClick={onCheckAgain}>Check again</button>
+      </div>
+    </section>
+  );
+}
+
+export default function HackerApplication({ onClosedChange } = {}) {
   const { api, user, refreshProfile } = useSession();
   const [config, setConfig] = useState(null), [store, setStore] = useState(null), [, redraw] = useState(0);
   const [error, setError] = useState(''), [errors, setErrors] = useState({}), [step, setStep] = useState(0), [recovery, setRecovery] = useState([]);
@@ -25,6 +39,14 @@ export default function HackerApplication() {
       setError('');
       const [{ data: configuration }, { data: existing }] = await Promise.all([api.get('/applications/config'), api.get('/applications/me')]);
       let doc = existing;
+      if (!active) return;
+      const closed = configuration.open === false && doc?.state !== 'submitted';
+      onClosedChange?.(closed);
+      if (closed) {
+        setStore(null);
+        setConfig(configuration);
+        return;
+      }
       if (!doc) doc = (await api.post('/applications/me')).data;
       if (!active) return;
       let storage; try { storage = window.localStorage; } catch { storage = { setItem() { throw Error(); }, removeItem() { throw Error(); } }; }
@@ -33,7 +55,7 @@ export default function HackerApplication() {
       setConfig(configuration); setStore(editor); setRecovery(backups(storage, prefix));
     })().catch(e => active && setError(e.response?.data?.message || 'Unable to load your application. Please retry.'));
     return () => { active = false; if (editor) { editor.persist(); editor.disposed = true; } };
-  }, [api, user.clerkUserId, reload]);
+  }, [api, user.clerkUserId, reload, onClosedChange]);
 
   useEffect(() => {
     if (!store) return;
@@ -99,6 +121,10 @@ export default function HackerApplication() {
       setResumeError('Resume upload not confirmed. Please retry.');
     }
   };
+
+  if (config?.open === false && !store) return (
+    <ApplicationsClosed onCheckAgain={() => { setConfig(null); setReload(v => v + 1); }} />
+  );
 
   if (!store || !config) return (
     <section className="hacker-application application-shell application-loading" aria-label="Hacker application form">
