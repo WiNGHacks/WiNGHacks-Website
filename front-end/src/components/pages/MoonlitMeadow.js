@@ -156,7 +156,7 @@ export default function MoonlitMeadow({ paused }) {
         </button>
         <h2 id="join-title">See you in<br /><em>the meadow!</em></h2>
         <div className="moonlit-actions">
-          <a className="meadow-button moonlit-cta" href="https://www.instagram.com/winghacks/">Follow @winghacks</a>
+          <a className="meadow-button moonlit-cta" href="https://www.instagram.com/winghacks/" target="_blank" rel="noopener noreferrer">Follow @winghacks</a>
         </div>
       </div>
     </section>

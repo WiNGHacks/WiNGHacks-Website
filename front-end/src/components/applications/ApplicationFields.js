@@ -307,7 +307,7 @@ export function AnswersReview({
                                 <a
                                   href="https://static.mlh.io/docs/mlh-code-of-conduct.pdf"
                                   target="_blank"
-                                  rel="noreferrer"
+                                  rel="noreferrer noopener"
                                   className="application-link"
                                 >
                                   code of conduct

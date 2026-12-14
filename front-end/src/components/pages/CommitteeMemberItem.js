@@ -10,7 +10,7 @@ const CommitteeMemberItem = ({name, image, position, linkedIn}) =>{
                     <figcaption>
                         <h3>{name}</h3>
                         <h4>{position}</h4>
-                        <a href={linkedIn} target='_blank' rel="noreferrer" >Connect</a>
+                        <a className="site-action-link" href={linkedIn} target='_blank' rel="noreferrer noopener" >Connect</a>
                     </figcaption>
                 </figure>
             </li>

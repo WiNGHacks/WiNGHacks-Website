@@ -256,8 +256,6 @@ html { scroll-behavior: smooth; }
 .hero-button-secondary { background: var(--lavender); color: var(--ink) !important; }
 .hero-button:hover, .meadow-button:hover { background: var(--green); transform: translateY(-3px); }
 .hero-button-secondary:hover { background: #c9b3e5; }
-.hero-scroll { position: absolute; z-index: 2; bottom: 36px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 20px; font-size: 13px; white-space: nowrap; }
-.hero-scroll span { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; font-size: 20px; }
 
 .hero-button-primary span { display: inline-block; }
 .hero-button-primary:is(:hover, :focus-visible) span { transform: rotate(-45deg); }
@@ -306,9 +304,6 @@ html { scroll-behavior: smooth; }
 .track-symbol { display: grid; place-items: center; width: 57px; height: 57px; border-radius: 50%; background: #fffbed80; font-size: 33px; line-height: 1; }
 .track-card h3 { margin-bottom: 14px; font-size: 25px; }
 .track-card p { font-size: 16px; line-height: 1.55; }
-.idea-button { display: block; margin: 42px auto 0; padding: 11px 22px; border: 1px solid #294c3940; border-radius: 999px; background: transparent; font-size: 14px !important; }
-.idea-button:hover { background: var(--surface); }
-.meadow-site .idea-result { min-height: 30px; max-width: none; margin-top: 16px; text-align: center; font: italic 400 23px/1.4 MeadowItalic, MeadowSans, sans-serif; }
 
 .schedule-section { display: grid; grid-template-columns: 1fr 1fr; gap: 78px; align-items: center; }
 .schedule-section .small-note { margin-top: 20px; max-width: 44ch; }
@@ -393,8 +388,9 @@ html { scroll-behavior: smooth; }
 
 .faq-section { border-radius: 72px 72px 0 0; background: #ede5ef; }
 .faq-layout { display: grid; grid-template-columns: 0.8fr 1.2fr; align-items: start; gap: 85px; }
-.gator-button { display: block; position: relative; width: 240px; height: 235px; margin-top: 25px; overflow: hidden; border: 0; border-radius: 45%; background: transparent; transition: transform 200ms ease; }
-.gator-button img { position: absolute; max-width: none; width: 490px; top: 49%; left: 50%; transform: translate(-50%, -50%); }
+.gator-button { display: block; position: relative; width: 240px; height: 280px; margin-top: 25px; overflow: visible; border: 0; border-radius: 45%; background: transparent; transition: transform 200ms ease; }
+.gator-button img { position: absolute; max-width: none; width: 440px; top: 52%; left: 50%; transform: translate(-50%, -50%); }
+.gator-button img.gator-is-talking { width: 440px; top: 55%; }
 .gator-button:hover { transform: rotate(-5deg); }
 .meadow-site .gator-greeting { max-width: 29ch; min-height: 65px; font: italic 400 19px/1.5 MeadowItalic, MeadowSans, sans-serif; }
 .meadow-faqs { display: grid; gap: 12px; }
@@ -476,7 +472,6 @@ html { scroll-behavior: smooth; }
   .hero-actions { display: grid; grid-template-columns: 1fr; gap: 10px; }
   .hero-button { min-height: 50px; padding: 12px 18px; font-size: 16px; gap: 16px; }
   .hero-film { width: calc(100% + 32px); max-width: calc(100% + 32px); }
-  .hero-scroll { bottom: 22px; font-size: 12px; }
   .about-section { grid-template-columns: 1fr; gap: 35px; padding-top: 36px; }
   .about-art { max-width: 340px; width: 100%; margin: 0 auto; }
   .about-section > div:last-child { min-width: 0; }
@@ -494,8 +489,6 @@ html { scroll-behavior: smooth; }
   .track-number { font-size: 17px; }
   .track-card h3 { font-size: 23px; }
   .track-card p { font-size: 15px; }
-  .idea-button { font-size: 13px !important; padding-inline: 17px; }
-  .meadow-site .idea-result { min-height: 60px; font-size: 21px; }
   .experience-section .meadow-section { padding-bottom: 150px; }
   .schedule-section, .faq-layout { grid-template-columns: 1fr; gap: 36px; }
   .schedule-card { padding: 28px; border-radius: 36px 36px 64px 36px; }
@@ -520,8 +513,9 @@ html { scroll-behavior: smooth; }
   .sponsor-callout { flex-direction: column; align-items: flex-start; padding: 30px 25px; border-radius: 30px; }
   .sponsor-callout h3 { font-size: 28px; }
   .meadow-sponsors-coming-soon { margin: 30px 0; min-height: 115px; }
-  .gator-button { width: 185px; height: 180px; margin-top: 22px; }
-  .gator-button img { width: 380px; }
+  .gator-button { width: 185px; height: 210px; margin-top: 22px; }
+  .gator-button img { width: 330px; }
+  .gator-button img.gator-is-talking { width: 330px; }
   .meadow-site .gator-greeting { max-width: 32ch; min-height: 58px; font-size: 18px; }
   .meadow-faqs details { padding: 21px; border-radius: 24px; }
   .meadow-faqs summary { font-size: 16px; gap: 12px; }

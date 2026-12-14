@@ -18,14 +18,14 @@
 .portal-sidebar nav a[aria-current] { background: var(--ink); color: var(--surface); }
 .portal-sidebar nav svg { flex-shrink: 0; font-size: 20px; }
 .portal-sidebar-bottom { margin-top: auto; padding-top: 64px; }
-.portal-back { display: inline-block; font-size: 14px; padding: 12px 4px; text-decoration: underline !important; text-underline-offset: 4px; }
+.portal-back { display: inline-block; font-size: 14px; padding: 12px 4px; text-decoration: none; text-underline-offset: 4px; }
 .portal-account { display: flex; align-items: center; gap: 10px; padding: 20px 0; border-top: 1px solid var(--line); margin-top: 14px; }
 .portal-avatar { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%; background: var(--lavender); font-weight: 700; }
 .portal-account > div { min-width: 0; }
 .portal-account strong, .portal-account span:not(.portal-avatar) { display: block; font-size: 14px; overflow-wrap: anywhere; }
 .portal-account span:not(.portal-avatar) { font-size: 12px; color: var(--muted); }
 .hacker-portal .portal-signout { display: flex; gap: 10px; align-items: center; width: 100%; padding: 10px; min-height: 44px; border: 0; border-radius: 12px; background: transparent; font-size: 14px; }
-.portal-signout:hover { background: var(--sage); }
+.hacker-portal .portal-signout, .hacker-portal .portal-signout:hover { color: #a52f3c; background: transparent; }
 .portal-main { flex: 1; min-width: 0; max-width: 1440px; margin: 0 auto; padding: 46px clamp(24px, 4vw, 66px) 20px; }
 .hacker-portal .portal-kicker { margin: 0 0 14px; font-size: 11px; line-height: 1.5; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
 .hacker-portal h1 { font: 800 clamp(36px, 4.2vw, 64px)/1.09 MeadowBubble, sans-serif; letter-spacing: -.035em; overflow-wrap: anywhere; }
@@ -155,9 +155,21 @@
   .hacker-portal .portal-sidebar-caption { grid-column: 1; margin: 4px 0 0; font-size: 12px; }
   .portal-sidebar-bottom { display: none; }
   .portal-mobile-account { display: block; grid-column: 2; grid-row: 1 / 3; align-self: center; position: relative; }
-  .portal-mobile-account summary { display: grid; place-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 24px; cursor: pointer; font-size: 14px; }
+  .portal-mobile-account summary { display: grid; place-items: center; width: 44px; height: 44px; padding: 8px; border: 0; border-radius: 50%; background: var(--sage); cursor: pointer; list-style: none; }
   .portal-mobile-account-menu { position: absolute; right: 0; top: calc(100% + 10px); width: min(280px, calc(100vw - 32px)); z-index: 60; display: grid; gap: 6px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: 0 8px 24px #20362818; overflow-wrap: anywhere; }
+  .portal-mobile-account .menu-icon { position: relative; display: block; width: 22px; height: 18px; }
+  .portal-mobile-account .menu-icon span { position: absolute; left: 0; width: 22px; height: 2px; border-radius: 5px; background: var(--ink); transition: transform 180ms ease, opacity 180ms ease; }
+  .portal-mobile-account .menu-icon span:nth-child(1) { top: 1px; }
+  .portal-mobile-account .menu-icon span:nth-child(2) { top: 8px; }
+  .portal-mobile-account .menu-icon span:nth-child(3) { top: 15px; }
+  .portal-mobile-account summary::-webkit-details-marker { display: none; }
+  .portal-mobile-account[open] .menu-icon span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .portal-mobile-account[open] .menu-icon span:nth-child(2) { opacity: 0; }
+  .portal-mobile-account[open] .menu-icon span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .portal-mobile-identity { display: grid; gap: 4px; padding: 12px; border-radius: 12px; background: var(--sage); }
   .portal-mobile-account-menu span { font-size: 14px; }
+  .portal-mobile-identity span { color: var(--muted); }
+  .hacker-portal .portal-mobile-account-menu .portal-signout { padding: 10px 4px; border-radius: 0; }
   .portal-mobile-account-menu :is(a, button) { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 4px; font-size: 15px; }
   .portal-sidebar nav { position: fixed; inset: auto 0 0; z-index: 50; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface); }
   .portal-sidebar nav a { justify-content: center; flex-direction: column; gap: 4px; min-height: 56px; padding: 6px 4px; font-size: 13px; border-radius: 12px; }

@@ -24,7 +24,7 @@ test.each(['Not Applied', 'Applied', 'Waitlisted', 'Accepted', 'Rejected'])('use
 });
 test('information navigation opens the embedded application form', () => {
   render(profile, '/portal');
-  expect(container.textContent).toContain('meadow, Alex');
+  expect(container.textContent).toContain('Welcome Alex');
   expect(container.querySelector('[aria-label="Hacker application form"]')).toBeNull();
   act(() => Array.from(container.querySelectorAll('button')).find(button => button.textContent.includes('View my application')).click());
   expect(container.querySelector('[aria-label="Hacker application form"]')).not.toBeNull();
@@ -73,6 +73,7 @@ test.each([
   const user = { ...profile, status, acceptedRSVP };
   expect(timelineStep(user)).toBe(expected);
   render(user, '/portal');
+  expect(Boolean(container.querySelector('.portal-schedule'))).toBe(status === 'Accepted');
   const timeline = container.querySelector('[aria-label="Your hacker timeline"]');
   const released = ['Accepted', 'Waitlisted', 'Rejected'].includes(status);
   const visibleStep = expected;

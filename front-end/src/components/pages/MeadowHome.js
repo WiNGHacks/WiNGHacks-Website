@@ -10,6 +10,7 @@ import workshop from "../pictures/2024_Gallery/React_Workshop_Cami.webp";
 import "./MeadowHome.css";
 import BloomProfile from "./BloomProfile";
 import gator from "../pictures/meadow/gator.webp";
+import gatorTalking from "../pictures/meadow/gator-talking.webp";
 import watercolorFlowerPot from "../pictures/meadow/watercolor-flower-pot.webp";
 import watercolorShovel from "../pictures/meadow/watercolor-shovel.webp";
 import aboutFlowerSeedling from "../pictures/meadow/about-flower-seedling.webp";
@@ -19,6 +20,20 @@ import bulletinMobile from "../pictures/meadow/community-bulletin-mobile.webp";
 import MoonlitMeadow from "./MoonlitMeadow";
 
 const email = "mailto:uf.winghacks@gmail.com";
+const gatorMessages = [
+  "You don’t have to know everything to start. Take the first little step.",
+  "Your first idea doesn’t have to be your final idea. Try it and see where it grows.",
+  "A small project that helps one person is still worth building.",
+  "Stuck on a bug? Take a breath, stretch, and ask a fellow hacker.",
+  "You bring something to your team that nobody else does.",
+  "Make something playful. Learning can be part of the fun.",
+  "You’re allowed to be a beginner. Everyone starts somewhere.",
+  "Share your idea before it feels perfect. Someone might help it bloom.",
+  "One working button is a start. Build the next bit from there.",
+  "Rest is part of the process. Your ideas will be here when you get back.",
+  "Look around: your next teammate might be one hello away.",
+  "Be proud of what you learned, even if the demo has a few quirks.",
+];
 const tracks = [
   [
     "01",
@@ -256,19 +271,18 @@ export default function MeadowHome() {
     flowerTrigger.current?.focus({ preventScroll: true });
   };
   const [day, setDay] = useState(0);
-  const [greeting, setGreeting] = useState(false);
-  const [idea, setIdea] = useState(0);
+  const [greeting, setGreeting] = useState(-1);
+  const [gatorSpeaking, setGatorSpeaking] = useState(false);
+  useEffect(() => {
+    if (greeting < 0) return;
+    const timer = setTimeout(() => setGatorSpeaking(false), 3000);
+    return () => clearTimeout(timer);
+  }, [greeting]);
   const member = MemberList.find((m) => m.id === selected);
   const groups = ["All", ...new Set(MemberList.map((m) => m.committee_name))];
   const members = MemberList.filter(
     (m) => filter === "All" || m.committee_name === filter,
   );
-  const ideas = [
-    "A little idea can become something big.",
-    "What could you build to help someone feel included?",
-    "What everyday problem would you love to solve?",
-    "What if learning something new felt like a game?",
-  ];
   const days = [
     [
       [
@@ -385,7 +399,7 @@ export default function MeadowHome() {
         className="meadow-mlh-badge"
         href="https://mlh.io/na?utm_source=na-hackathon&utm_medium=TrustBadge&utm_campaign=2026-season&utm_content=blue"
         target="_blank"
-        rel="noreferrer"
+        rel="noreferrer noopener"
       >
         <img
           src="https://s3.amazonaws.com/logged-assets/trust-badge/2026/mlh-trust-badge-2026-blue.svg"
@@ -469,9 +483,6 @@ export default function MeadowHome() {
               </a>
             </div>
           </div>
-          <a className="hero-scroll" href="#about">
-            Let’s grow something <span aria-hidden="true">↓</span>
-          </a>
         </section>
         <section id="about" className="meadow-section about-section">
           <div className="about-art">
@@ -570,15 +581,6 @@ export default function MeadowHome() {
                 </article>
               ))}
             </div>
-            <button
-              className="idea-button"
-              onClick={() => setIdea((idea + 1) % ideas.length)}
-            >
-              Need a seed of inspiration?{" "}
-            </button>
-            <p className="idea-result" aria-live="polite">
-              {ideas[idea]}
-            </p>
           </div>
         </section>
         <section id="schedule" className="meadow-section schedule-section">
@@ -657,7 +659,7 @@ export default function MeadowHome() {
             <a
               className="text-link"
               href="https://www.instagram.com/winghacks/"
-            >
+             target="_blank" rel="noopener noreferrer">
               More on our community Instagram!
             </a>
           </div>
@@ -813,20 +815,21 @@ export default function MeadowHome() {
               </a>
               <button
                 className="gator-button"
-                aria-label="Say hello to the WiNGHacks gator"
-                aria-pressed={greeting}
-                onClick={() => setGreeting(!greeting)}
+                aria-label="Get an inspiration message from the WiNGHacks gator"
+                onClick={() => {
+                  setGatorSpeaking(true);
+                  setGreeting(index => (index + 1) % gatorMessages.length);
+                }}
               >
                 <img
-                  src={gator}
+                  src={gatorSpeaking ? gatorTalking : gator}
+                  className={gatorSpeaking ? "gator-is-talking" : undefined}
                   alt="A friendly flower-crowned gator"
                   loading="lazy"
                 />
               </button>
               <p className="gator-greeting" aria-live="polite">
-                {greeting
-                  ? "You don’t have to know everything to start. See you in the meadow! ♡"
-                  : "Psst… the gator has something to say."}
+                {gatorSpeaking ? gatorMessages[greeting] : 'Click me for inspiration'}
               </p>
             </div>
             <div className="meadow-faqs">
@@ -848,11 +851,11 @@ export default function MeadowHome() {
         <a className="meadow-wordmark" href="#page-top">
           WiNGHacks
         </a>
-        <p>Made with love. Grown together. 🌸</p>
+        <p>Grown together 🌸</p>
         <div>
           <a href={email}>Contact</a>
-          <a href="https://www.linkedin.com/company/winghacks">LinkedIn</a>
-          <a href="https://static.mlh.io/docs/mlh-code-of-conduct.pdf">
+          <a href="https://www.linkedin.com/company/winghacks" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href="https://static.mlh.io/docs/mlh-code-of-conduct.pdf" target="_blank" rel="noopener noreferrer">
             Code of conduct
           </a>
         </div>

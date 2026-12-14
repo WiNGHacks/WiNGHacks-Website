@@ -30,7 +30,8 @@
 .session-screen p { margin: 0; max-width: 42ch; }
 .session-screen button { min-height: 44px; padding: 10px 22px; border: 1px solid #294c39; border-radius: 999px; background: #294c39; color: #fffbed; font: inherit; cursor: pointer; }
 .session-screen button:focus-visible { outline: 3px solid #745483; outline-offset: 4px; }
-.session-loading-dot { width: 12px; height: 12px; border-radius: 50%; background: #62884f; }
+.session-loading-flower { position: relative; width: 160px; height: 160px; flex: 0 0 160px; }
+.session-flower-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
 
 @font-face {
   font-family: honk;

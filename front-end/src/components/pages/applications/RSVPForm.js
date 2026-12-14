@@ -240,7 +240,7 @@ export default function RSVPForm({ setAlreadyRSVP, setRSVPStatus }) {
                 />
                 <span>
                   I have read and agree to the{" "}
-                  <a href={MLHCoC} download="MLH_Code_of_Conduct.pdf">
+                  <a href={MLHCoC} download="MLH_Code_of_Conduct.pdf" target="_blank" rel="noopener noreferrer">
                     MLH Code of Conduct
                   </a>
                   . <strong>*</strong>

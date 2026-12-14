@@ -484,7 +484,6 @@ export default function HackerApplication({ onClosedChange } = {}) {
             <div className="application-card-footer">
               <div className="application-actions">
                 <button type="button" disabled={step === 0} onClick={() => setStep(v => v - 1)}>Back</button>
-                <button type="button" disabled={disabled} onClick={() => store.flush()}>Save draft</button>
                 {step < sections.length - 1 ? (
                   <button type="button" className="primary" onClick={() => { store.flush(); setStep(v => v + 1); }}>Continue</button>
                 ) : (

@@ -1,6 +1,7 @@
 import { useRef, lazy, Suspense } from "react";
 import "./App.css";
 import "./App-mobile.css";
+import "./action-links.css";
 import {
   BrowserRouter as Router,
   Routes,
@@ -10,7 +11,7 @@ import {
 } from "react-router-dom";
 
 import RequireSession from "./components/auth/RequireSession";
-import LoadingScreen from "./components/auth/LoadingScreen";
+import { LoadingSequence, LoadingSignal } from "./components/auth/LoadingSequence";
 
 import MeadowHome from "./components/pages/MeadowHome";
 
@@ -47,9 +48,9 @@ function App() {
   const portalAdminOnly = process.env.REACT_APP_PORTAL_ADMIN_ONLY === "true";
 
   return (
-    <div className="app">
+    <LoadingSequence><div className="app">
       <Router>
-        <Suspense fallback={<LoadingScreen />}>
+        <Suspense fallback={<LoadingSignal />}>
           <LegacyHeader headerRef={ref} />
           <div className="App">
             <Routes>
@@ -85,7 +86,7 @@ function App() {
           </div>
         </Suspense>
       </Router>
-    </div>
+    </div></LoadingSequence>
   );
 }
 

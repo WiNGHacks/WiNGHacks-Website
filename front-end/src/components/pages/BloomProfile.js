@@ -80,7 +80,7 @@ export default function BloomProfile({
                 className="bloom-linkedin"
                 href={member.linkedIn}
                 target="_blank"
-                rel="noreferrer"
+                rel="noreferrer noopener"
                 aria-label={`View ${member.name} on LinkedIn`}
               >
                 <FaLinkedinIn aria-hidden="true" />

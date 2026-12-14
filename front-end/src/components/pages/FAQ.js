@@ -100,13 +100,13 @@ const FAQ = React.FC = (_, ref) => {
                     if (item.link) {
                       return (
                         <span style={{ fontWeight: "bolder" }}>
-                          <a href={item.link} target="_blank" rel="noopener noreferrer">here</a>
+                          <a className="site-action-link" href={item.link} target="_blank" rel="noopener noreferrer">here</a>
                         </span>
                       );
                     } else if (item.email) {
                       return (
                         <span style={{ fontWeight: "bolder" }}>
-                          <a href={`mailto:${item.email}`} target="_blank" rel="noopener noreferrer">{item.email}</a>
+                          <a className="site-action-link" href={`mailto:${item.email}`} target="_blank" rel="noopener noreferrer">{item.email}</a>
                         </span>
                       );
                     } else {

@@ -6,6 +6,7 @@ import {
   FiLogOut,
   FiMapPin,
   FiCalendar,
+  FiClock,
   FiCheck,
   FiRefreshCw,
   FiClipboard,
@@ -107,7 +108,7 @@ function Information({ user, openApplication }) {
     <>
       <section className="portal-welcome">
         <div>
-          <h1>Welcome to the meadow, {user.firstName || "hacker"}.</h1>
+          <h1>Welcome {user.firstName || "hacker"}</h1>
           <button className="portal-button" onClick={openApplication}>
             {decisionReleased ? 'View decision' : 'View my application'} <FiFileText aria-hidden="true" />
           </button>
@@ -115,6 +116,17 @@ function Information({ user, openApplication }) {
         <img className="portal-welcome-flower" src={flower} alt="" />
       </section>
       <div className="portal-info-stack">
+        {user.status === "Accepted" && (
+          <section className="portal-card portal-schedule" aria-labelledby="hacker-schedule-title">
+            <div className="portal-section-heading">
+              <div>
+                <h2 id="hacker-schedule-title">Hacker schedule</h2>
+                <p>Schedule coming soon.</p>
+              </div>
+              <FiClock aria-hidden="true" />
+            </div>
+          </section>
+        )}
         <section className="portal-card portal-about">
           <h2>WiNGHacks</h2>
           <p>
@@ -320,12 +332,16 @@ export default function UserPortal() {
         </Link>
         <p className="portal-sidebar-caption">Hacker portal</p>
         <details className="portal-mobile-account">
-          <summary>Account</summary>
+          <summary aria-label="Account menu">
+            <span className="menu-icon" aria-hidden="true"><span /><span /><span /></span>
+          </summary>
           <div className="portal-mobile-account-menu">
-            <strong>{user.firstName || 'Hacker'}</strong>
-            <span>{user.email}</span>
-            <Link to="/">Back to WiNGHacks</Link>
-            <button type="button" onClick={logout}><FiLogOut aria-hidden="true" /> Sign out</button>
+            <div className="portal-mobile-identity">
+              <strong>{user.firstName || 'Hacker'}</strong>
+              <span>{user.email}</span>
+            </div>
+            <Link to="/">Back to front page</Link>
+            <button type="button" className="portal-signout" onClick={logout}><FiLogOut aria-hidden="true" /> Sign out</button>
             {logoutError && <p role="alert">{logoutError}</p>}
           </div>
         </details>
@@ -356,7 +372,7 @@ export default function UserPortal() {
         </nav>
         <div className="portal-sidebar-bottom">
           <Link to="/" className="portal-back">
-            Back to WiNGHacks
+            Back to front page
           </Link>
           <div className="portal-account">
             <span className="portal-avatar" aria-hidden="true">
