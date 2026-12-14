@@ -1,13 +1,5 @@
-/* Secondary actions share the meadow button language while retaining link semantics. */
-body :is(.meadow-site, .application-shell, .admin-applications) :is(
-  .text-link, .portal-back, .portal-text-button, .account-small-link,
-  .account-text-button, .account-switch a, .account-footer a,
-  .application-link, .application-contact-link, .admin-applicant-email,
-  .admin-key-value a, .application-shell a, .rsvp-agreements a
-),
-body .site-action-link,
-body .meadow-footer > div a,
-body footer a.link {
+/* Prominent calls to action use buttons; supporting navigation stays a link. */
+body .meadow-site :is(.text-link, .portal-text-button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -29,23 +21,21 @@ body footer a.link {
   cursor: pointer;
   transition: background 150ms ease, border-color 150ms ease;
 }
-body :is(.meadow-site, .application-shell, .admin-applications) :is(
-  .text-link, .portal-back, .portal-text-button, .account-small-link,
-  .account-text-button, .account-switch a, .account-footer a,
-  .application-link, .application-contact-link, .admin-applicant-email,
-  .admin-key-value a, .application-shell a, .rsvp-agreements a
-):hover, body .site-action-link:hover {
+body .meadow-site :is(.text-link, .portal-text-button):hover {
   background: #dce7c7;
   border-color: #294c3980;
   text-decoration: none;
 }
-body .meadow-footer > div a { background: transparent; border-color: #fffefb70; color: #fffefb; }
-body .meadow-footer > div a:hover { background: #fffefb18; text-decoration: none; }
-body .account-switch a { margin: 6px 0 0 6px; }
-body .account-footer a { margin: 4px; }
+body :is(.site-action-link, footer a.link),
+body .hacker-portal .portal-back,
+body .admin-applications :is(.admin-applicant-email, .admin-key-value a) {
+  color: #294c39;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+body .site-action-link:hover { color: #745483; }
 body .account-label-row { align-items: center; flex-wrap: wrap; }
-body .application-shell :is(.application-link, .rsvp-agreements a) { padding: 5px 10px; margin: 3px 2px; font-size: inherit; vertical-align: middle; }
-body .account-page .account-text-button:disabled { opacity: .55; cursor: not-allowed; background: #edf1df; }
 body :is(.meadow-site, .application-shell, .admin-applications) :is(a, button):focus-visible,
 body .site-action-link:focus-visible,
 body footer a.link:focus-visible { outline: 3px solid #745483; outline-offset: 3px; }
