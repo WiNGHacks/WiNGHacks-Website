@@ -1,5 +1,6 @@
 const { getAuth, clerkClient } = require('@clerk/express');
 const Users = require('../models/Users');
+const { capitalizeWords } = require('../utils/capitalization');
 const { isEduEmail } = require('./eduEmail');
 const { performance } = require('node:perf_hooks');
 const { createIdentityCache } = require('./identity-cache');
@@ -37,8 +38,8 @@ async function resolveProfile(clerkUserId, { users = Users, getClerkUser = getCa
     try {
         return await users.create({
             clerkUserId,
-            firstName: identity.firstName || '',
-            lastName: identity.lastName || '',
+            firstName: capitalizeWords(identity.firstName || ''),
+            lastName: capitalizeWords(identity.lastName || ''),
             email,
             admin: false,
             status: 'Not Applied',

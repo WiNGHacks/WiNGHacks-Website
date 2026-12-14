@@ -205,3 +205,13 @@ test('Clerk HTTP integration protects routes and rejects obsolete authentication
         await new Promise(resolve => server.close(resolve));
     }
 });
+
+
+test('new profiles capitalize lowercase name initials while preserving mixed casing', async () => {
+    const profile = await resolveProfile(clerkId, {
+        users: { findOne: async () => null, create: async data => data },
+        getClerkUser: async () => ({ ...identity, firstName: 'élise anne', lastName: 'McDonald' }),
+    });
+    assert.equal(profile.firstName, 'Élise Anne');
+    assert.equal(profile.lastName, 'McDonald');
+});
