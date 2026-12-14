@@ -13,3 +13,11 @@
 .privacy-content a:focus-visible { outline: 3px solid #745483; outline-offset: 3px; }
 .privacy-footer { padding: 24px; text-align: center; border-top: 1px solid var(--line); }
 @media (max-width: 540px) { .privacy-header .meadow-wordmark { font-size: 24px; } .privacy-header { padding: 20px; } }
+
+/* Keep policy typography plain and consistent with the document body. */
+.meadow-site.privacy-page,
+.meadow-site.privacy-page :is(h1, h2, p, li, a, strong, footer) {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-style: normal;
+  font-weight: 400;
+}
