@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { capitalizedFields, capitalizeWords } from '../../utils/capitalization';
 import { FiEdit2, FiChevronDown, FiChevronUp } from 'react-icons/fi';
 
 export function countWords(str) {
@@ -31,6 +32,7 @@ export function ApplicationFields({
     if (field.type === 'url') {
       raw = raw.trim();
     }
+    if (capitalizedFields.has(field.key)) raw = capitalizeWords(raw);
     // Hard limit to field.maxLength
     if (field.maxLength && raw.length > field.maxLength) {
       raw = raw.slice(0, field.maxLength);
@@ -158,6 +160,7 @@ export function ApplicationFields({
                 type={f.type}
                 value={val}
                 maxLength={charLimit}
+                autoCapitalize={capitalizedFields.has(f.key) ? 'words' : 'off'}
                 inputMode={f.key === 'graduationYear' ? 'numeric' : undefined}
                 autoComplete={{firstName: 'given-name', lastName: 'family-name', city: 'address-level2', country: 'country-name'}[f.key]}
                 pattern={f.key === 'graduationYear' ? '[0-9]*' : undefined}

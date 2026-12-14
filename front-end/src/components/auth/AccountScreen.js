@@ -4,6 +4,7 @@ import { useClerk, useSignIn, useSignUp } from '@clerk/react';
 import { useSession } from './SessionProvider';
 import AccountLayout from './AccountLayout';
 import { isEduEmail } from './eduEmail';
+import { capitalizeWords } from '../../utils/capitalization';
 import { authError, chooseFactor, clerkStep, sendFactor, verifyFactor } from './authFlow';
 
 const initialValues = { firstName: '', lastName: '', email: '', password: '', confirmPassword: '', code: '' };
@@ -72,7 +73,7 @@ function FormContent({ mode, signIn, signUp, fetchStatus = 'idle', sdkErrors, un
 
   const update = event => {
     const { name, value } = event.target;
-    setValues(current => ({ ...current, [name]: value }));
+    setValues(current => ({ ...current, [name]: ['firstName', 'lastName'].includes(name) ? capitalizeWords(value) : value }));
     setFieldErrors(current => ({ ...current, [name]: null }));
   };
   async function run(action) {
@@ -138,7 +139,7 @@ function FormContent({ mode, signIn, signUp, fetchStatus = 'idle', sdkErrors, un
             setError('Please add your name before continuing.'); return;
           }
           await clerkStep(signUp.password({ emailAddress, password: values.password,
-            firstName: values.firstName.trim(), lastName: values.lastName.trim() }));
+            firstName: capitalizeWords(values.firstName.trim()), lastName: capitalizeWords(values.lastName.trim()) }));
           setValues(v => ({ ...v, password: '' }));
           if (signUp.status === 'complete') return finish(signUp);
           if (signUp.missingFields?.length || signUp.protectCheck) {
@@ -213,7 +214,7 @@ function FormContent({ mode, signIn, signUp, fetchStatus = 'idle', sdkErrors, un
   const fieldError = name => fieldErrors[name] || sdkFields[name === 'email' ? (signup ? 'emailAddress' : 'identifier') : name]?.message;
   const input = (name, label, props = {}) => <Field name={name} label={label} value={values[name]} onChange={update} error={fieldError(name)} disabled={disabled} required {...props} />;
   const canResend = ['signup', 'reset', 'email_code', 'phone_code'].includes(factor);
-  const buttonText = stage === 'details' ? signup ? 'Sign up' : reset ? 'Send reset code' : 'Log in' : stage === 'code' ? 'Verify & continue' : stage === 'newPassword' ? 'Save new password' : 'Go to my portal';
+  const buttonText = stage === 'details' ? signup ? 'Sign up' : reset ? 'Send reset code' : 'Log in' : stage === 'code' ? 'Verify' : stage === 'newPassword' ? 'Save new password' : 'Go to my portal';
   return <>
     <h1 className="account-title" ref={heading} tabIndex={-1}>{factor === 'phone_code' && stage === 'code' ? 'Verify your phone' : titles[stage]}</h1>
     {descriptions[stage] && <p className="account-description">{descriptions[stage]}</p>}
@@ -226,8 +227,8 @@ function FormContent({ mode, signIn, signUp, fetchStatus = 'idle', sdkErrors, un
         <fieldset className="account-fields" disabled={disabled}>
           {stage === 'details' && <>
             {signup && <div className="account-name-row">
-              {input('firstName', 'First name', { autoComplete: 'given-name', maxLength: 100 })}
-              {input('lastName', 'Last name', { autoComplete: 'family-name', maxLength: 100 })}
+              {input('firstName', 'First name', { autoCapitalize: 'words', autoComplete: 'given-name', maxLength: 100 })}
+              {input('lastName', 'Last name', { autoCapitalize: 'words', autoComplete: 'family-name', maxLength: 100 })}
             </div>}
             {input('email', signup ? 'School email (.edu)' : 'Email address', { type: 'email', autoComplete: 'email', placeholder: signup ? 'you@school.edu' : 'you@example.com', maxLength: 254, autoCapitalize: 'none', spellCheck: false })}
             {!reset && input('password', 'Password', { type: 'password', autoComplete: signup ? 'new-password' : 'current-password',

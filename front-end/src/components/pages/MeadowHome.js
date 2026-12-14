@@ -854,6 +854,7 @@ export default function MeadowHome() {
         <p>Grown together 🌸</p>
         <div>
           <a href={email}>Contact</a>
+          <a href="/privacy">Privacy policy</a>
           <a href="https://www.linkedin.com/company/winghacks" target="_blank" rel="noopener noreferrer">LinkedIn</a>
           <a href="https://static.mlh.io/docs/mlh-code-of-conduct.pdf" target="_blank" rel="noopener noreferrer">
             Code of conduct

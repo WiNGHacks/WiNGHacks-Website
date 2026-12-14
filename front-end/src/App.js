@@ -32,6 +32,7 @@ const ForgetPassword = lazy(
   () => import("./components/pages/applications/ForgetPassword"),
 );
 const Footer = lazy(() => import("./components/Footer"));
+const Privacy = lazy(() => import("./components/pages/Privacy"));
 const Attendance = lazy(() => import("./components/pages/Attendance"));
 
 function LegacyHeader({ headerRef }) {
@@ -55,6 +56,7 @@ function App() {
           <div className="App">
             <Routes>
               <Route path="/" element={<MeadowHome />} />
+              <Route path="/privacy" element={<Privacy />} />
 
               <Route path="/login" element={<Login />}></Route>
               <Route path="/signup" element={<SignUp />}></Route>

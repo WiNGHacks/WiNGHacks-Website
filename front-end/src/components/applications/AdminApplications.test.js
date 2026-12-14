@@ -32,9 +32,9 @@ test('saving a review preserves unsaved answer edits and their browser backup',a
   expect(container.querySelectorAll('textarea')[0].value).toBe('');
   expect(container.querySelectorAll('textarea')[1].value).toBe('');
   expect(container.textContent).toContain('Decision submitted: accepted');
-  expect(container.querySelector('#answer-firstName').value).toBe('Unsaved correction');
+  expect(container.querySelector('#answer-firstName').value).toBe('Unsaved Correction');
   const backup=JSON.parse(localStorage.getItem('winghacks:review:admin:abc'));
-  expect(backup.answers.firstName).toBe('Unsaved correction');
+  expect(backup.answers.firstName).toBe('Unsaved Correction');
 });
 
 test('loads a stored resume into the protected in-browser viewer',async()=>{

@@ -18,6 +18,7 @@ export default function AccountLayout({ mode, children }) {
     </main>
     <footer className="account-footer">
       <a href="mailto:uf.winghacks.webmaster@gmail.com">Need help?</a>
+      <Link to="/privacy">Privacy policy</Link>
     </footer>
   </div>;
 }

@@ -15,6 +15,7 @@ const Footer = () => {
                 
                     <div className='column'>
                         <div className='text'>Grown together 🌸</div>
+                        <a className='link' href='/privacy'>Privacy policy</a>
                         <div>
                             <a href="https://static.mlh.io/docs/mlh-code-of-conduct.pdf" style={{color: "#4da99e", fontWeight: "bold"}} className='link' target="_blank" rel="noopener noreferrer">MLH Code of Conduct</a>
                         </div>
