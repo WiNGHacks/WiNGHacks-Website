@@ -5,6 +5,7 @@ import { useApi } from "../../auth/SessionProvider";
 import MLHCoC from "./../../data/MLHCoC.pdf";
 
 const meals = [
+  "Friday Dinner",
   "Saturday Breakfast",
   "Saturday Lunch",
   "Saturday Dinner",
@@ -32,22 +33,23 @@ export default function RSVPForm({ setAlreadyRSVP, setRSVPStatus }) {
   const [shirtSize, setShirtSize] = useState("");
   const [mealPreference, setMealPreference] = useState([]);
   const [dietRestriction, setDietRestriction] = useState("");
+  const [dietOther, setDietOther] = useState("");
   const [mlhAccept, setMLHAccept] = useState(false);
   const [mlhShareData, setMLHShareData] = useState(false);
   const [mlhSendEmail, setMLHSendEmail] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
 
-  const preferencesComplete = Boolean(shirtSize && mealPreference.length);
+  const preferencesComplete = Boolean(shirtSize && mealPreference.length && (dietRestriction !== "Other" || dietOther.trim()));
   const agreementsComplete = mlhAccept && mlhShareData;
 
   const changeMeal = (event) => {
     const { value, checked } = event.target;
-    setMealPreference((current) =>
-      checked
-        ? [...current, value]
-        : current.filter((preference) => preference !== value),
-    );
+    setMealPreference(current => {
+      if (!checked) return current.filter(preference => preference !== value);
+      if (value === "I don't plan to eat at the venue") return [value];
+      return [...current.filter(preference => preference !== "I don't plan to eat at the venue"), value];
+    });
   };
 
   const submitRSVP = async (decision) => {
@@ -60,7 +62,7 @@ export default function RSVPForm({ setAlreadyRSVP, setRSVPStatus }) {
     if (decision === "yes") {
       Object.assign(data, {
         mealPreference: mealPreference.join(", "),
-        dietRestriction,
+        dietRestriction: dietRestriction === "Other" ? dietOther.trim() : dietRestriction,
         mlhAccept,
         mlhShareData,
         mlhSendEmail,
@@ -86,7 +88,7 @@ export default function RSVPForm({ setAlreadyRSVP, setRSVPStatus }) {
   if (Date.now() >= new Date(deadline).getTime()) return <p role="status">The RSVP deadline has passed.</p>;
   return (
     <div className="RSVP">
-      <p className="rsvp-message">Please respond by {new Date(deadline).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}.</p>
+      <p className="rsvp-message rsvp-deadline">Please respond by <span>{new Date(deadline).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}</span>.</p>
       {submitError && (
         <p className="rsvp-message rsvp-error" role="alert">
           {submitError}
@@ -197,13 +199,15 @@ export default function RSVPForm({ setAlreadyRSVP, setRSVPStatus }) {
               <label htmlFor="rsvp-diet">
                 Dietary restrictions <span>Optional</span>
               </label>
-              <input
-                id="rsvp-diet"
-                value={dietRestriction}
-                maxLength={500}
-                onChange={(event) => setDietRestriction(event.target.value)}
-                placeholder="Leave blank if none"
-              />
+              <select id="rsvp-diet" value={dietRestriction} onChange={event => setDietRestriction(event.target.value)}>
+                <option value="">None / not applicable</option>
+                {['Vegetarian', 'Vegan', 'Celiac Disease', 'Kosher', 'Halal', 'Other'].map(option => <option key={option}>{option}</option>)}
+              </select>
+              {dietRestriction === 'Other' && <div className="rsvp-field">
+                <label htmlFor="rsvp-diet-other">Your dietary restrictions <span aria-hidden="true">*</span></label>
+                <input id="rsvp-diet-other" value={dietOther} maxLength={500} required
+                  onChange={event => setDietOther(event.target.value)} />
+              </div>}
             </div>
 
             <div className="rsvp-actions">

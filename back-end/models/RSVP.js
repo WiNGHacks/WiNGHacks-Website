@@ -1,15 +1,6 @@
 const mongoose = require('mongoose')
 
 
-// Email
-// Phone number
-// Ask them to sign up for REMIND
-// Meal preference
-// Dietary restrictions
-// Opt-in to merch
-// MLH Agreement
-
-
 const rsvpSchema = mongoose.Schema({
     userId: {
         type:String, 
@@ -25,10 +16,6 @@ const rsvpSchema = mongoose.Schema({
     email: {
         type:String, 
     },
-    phoneNumber: {
-        type:String, 
-    },
-    remindSignedUp: {type:Boolean},
     mealPreference: {type:String},
     dietRestriction: {type:String},
     mlhAccept: {type:Boolean, required: [true, "Must Agree!"] },

@@ -188,3 +188,6 @@
   .portal-rsvp .rsvp-field > label, .portal-rsvp .rsvp-meals > legend { font-size: 15px; }
   .hacker-portal .portal-rsvp .rsvp-actions button:not(.rsvp-arrow) { flex: 1; }
 }
+
+.portal-rsvp .rsvp-message.rsvp-deadline { font-size: clamp(17px, 2vw, 20px); line-height: 1.5; }
+.portal-rsvp .rsvp-deadline span { color: #a12e35; font-weight: 600; }

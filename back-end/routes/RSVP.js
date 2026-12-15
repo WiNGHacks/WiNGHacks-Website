@@ -8,6 +8,12 @@ const { season } = require('../applications/definition');
 const { requireAuth, requireAdmin, requirePortalAccess, requireOwner } = require('../middleware/auth');
 
 const shirtSizes = new Set(['XS', 'S', 'M', 'L', 'XL', 'XXL']);
+const mealOptions = new Set(['Friday Dinner', 'Saturday Breakfast', 'Saturday Lunch', 'Saturday Dinner', 'Sunday Breakfast/Brunch', "I don't plan to eat at the venue"]);
+function validMeals(value) {
+    if (typeof value !== 'string' || value.length > 500) return false;
+    const selected = value.split(',').map(meal => meal.trim());
+    return selected.length > 0 && selected.every(meal => mealOptions.has(meal)) && new Set(selected).size === selected.length && !(selected.length > 1 && selected.includes("I don't plan to eat at the venue"));
+}
 const decisions = new Set(['yes', 'no']);
 const cleanText = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
 
@@ -34,7 +40,7 @@ function createSubmitRsvp({ rsvps = RSVP, users = Users, transact = transaction,
 
         // Validate before opening a transaction or writing any records.
         if (acceptedRSVP === 'yes') {
-            if (!cleanText(req.body.mealPreference, 500) || !shirtSizes.has(cleanText(req.body.shirtSize, 4)) ||
+            if (!validMeals(req.body.mealPreference) || !shirtSizes.has(cleanText(req.body.shirtSize, 4)) ||
                 req.body.mlhAccept !== true || req.body.mlhShareData !== true) {
                 return res.status(400).json({ message: 'Required RSVP information is incomplete.' });
             }
@@ -45,7 +51,7 @@ function createSubmitRsvp({ rsvps = RSVP, users = Users, transact = transaction,
             const mealPreference = cleanText(req.body.mealPreference, 500);
             const dietRestriction = cleanText(req.body.dietRestriction, 500);
             const shirtSize = cleanText(req.body.shirtSize, 4);
-            if (!mealPreference || !shirtSizes.has(shirtSize) ||
+            if (!validMeals(mealPreference) || !shirtSizes.has(shirtSize) ||
                 req.body.mlhAccept !== true || req.body.mlhShareData !== true) {
                 return res.status(400).json({ message: 'Required RSVP information is incomplete.' });
             }
@@ -58,7 +64,6 @@ function createSubmitRsvp({ rsvps = RSVP, users = Users, transact = transaction,
                     firstName: req.user.firstName,
                     lastName: req.user.lastName,
                     email: req.user.email,
-                    remindSignedUp: req.body.remindSignedUp === true,
                     mealPreference,
                     dietRestriction,
                     mlhAccept: true,

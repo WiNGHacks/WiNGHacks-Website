@@ -123,3 +123,25 @@ test('RSVP closes exactly at the deadline without writes or emails', async () =>
     }
     assert.equal(writes, 0);
 });
+
+test('Friday dinner and old-form logistics save without unused phone or REMIND fields', async () => {
+    let saved;
+    const handler = createSubmitRsvp({ rsvps: { findOneAndUpdate: async (_filter, update) => { saved = update.$set; return {}; } }, users: { findOneAndUpdate: async () => accepted } });
+    const res = response();
+    await handler({ user: accepted, body: validBody({ mealPreference: 'Friday Dinner, Saturday Lunch', dietRestriction: 'Halal', phoneNumber: 'unneeded', remindSignedUp: true }) }, res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(saved.mealPreference, 'Friday Dinner, Saturday Lunch');
+    assert.equal(saved.dietRestriction, 'Halal');
+    assert.equal(saved.phoneNumber, undefined);
+    assert.equal(saved.remindSignedUp, undefined);
+});
+test('meal selections reject unknown meals and contradictory no-meal choices', async () => {
+    let writes = 0;
+    const handler = createSubmitRsvp({ rsvps: { findOneAndUpdate: async () => writes++ }, users: {} });
+    for (const mealPreference of ['Unknown meal', "Friday Dinner, I don't plan to eat at the venue", 'Friday Dinner, Friday Dinner']) {
+        const res = response();
+        await handler({ user: accepted, body: validBody({ mealPreference }) }, res);
+        assert.equal(res.statusCode, 400);
+    }
+    assert.equal(writes, 0);
+});
