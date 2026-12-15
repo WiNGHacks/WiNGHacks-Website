@@ -154,7 +154,7 @@ export default function HackerApplication({ onClosedChange } = {}) {
       const v = store.answers[f.key];
       return !v || (typeof v === 'string' && !v.trim());
     }
-    if (!f.required) return false;
+    if (!f.required && !(f.requiredWhen && store.answers[f.requiredWhen.field] === f.requiredWhen.value)) return false;
     const v = store.answers[f.key];
     if (v === undefined || v === null) return true;
     if (typeof v === 'string' && !v.trim()) return true;

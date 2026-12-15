@@ -27,7 +27,7 @@ async function request(path, method = 'GET', body, identity = 'user', headers = 
   const response = await fetch(base + path, { method, headers: { ...(identity ? { 'Test-Identity': identity } : {}), ...(Buffer.isBuffer(body) ? {} : { 'Content-Type': 'application/json' }), ...headers }, ...(body === undefined ? {} : { body: Buffer.isBuffer(body) ? body : JSON.stringify(body) }) });
   const text = await response.text(); let data; try { data = JSON.parse(text); } catch { data = text; } return { status: response.status, data };
 }
-function validAnswers() { return Object.fromEntries(fields.map(f => [f.key, f.type === 'checkbox' ? true : f.options ? f.options[0] : f.key === 'graduationYear' ? '2028' : f.type === 'url' ? '' : 'Example answer'])); }
+function validAnswers() { return Object.fromEntries(fields.map(f => [f.key, f.type === 'checkbox' ? true : f.options ? f.options[0] : f.key === 'phone' ? '+1 (352) 555-0123' : f.key === 'graduationYear' ? '2028' : f.type === 'url' ? '' : 'Example answer'])); }
 test('organizer configuration uses the environment decision release default', async () => {
   const result = await request('/config');
   assert.equal(result.status, 200);
@@ -89,7 +89,7 @@ test('database rejects duplicates; URLs and CSV are safe; no applicant can set r
   let doc=(await request('/me')).data;
   const raw = await db.collection('applications').findOne({_id:new ObjectId(doc._id)}); delete raw._id;
   await assert.rejects(db.collection('applications').insertOne(raw),e=>e.code===11000);
-  const answers={...validAnswers(),firstName:'=HYPERLINK("evil")',resumeUrl:'javascript:alert(1)'};
+  const answers={...validAnswers(),firstName:'=HYPERLINK("evil")',linkedinUrl:'javascript:alert(1)'};
   doc=(await request('/me','PATCH',{revision:doc.revision,answers,reviewStatus:'accepted'})).data;
   assert.equal(doc.reviewStatus,'pending');
   assert.equal((await request('/me/submit','POST',{revision:doc.revision})).status,422);
@@ -104,8 +104,8 @@ test('failed profile update rolls back submission, and admin cannot forge applic
   const afterFailure=(await request('/me')).data;assert.equal(afterFailure.revision,doc.revision);assert.equal(afterFailure.state,'draft');
   await db.command({collMod:'users',validator:{}});
   doc=(await request('/me/submit','POST',{revision:doc.revision})).data;
-  const edited=await request(`/admin/${doc._id}`,'PATCH',{revision:doc.revision,action:'edit',reason:'Correct name',answers:{...doc.answers,firstName:'Corrected',sponsorConsent:false}},'admin');
-  assert.equal(edited.status,200);assert.equal(edited.data.answers.sponsorConsent,true);
+  const edited=await request(`/admin/${doc._id}`,'PATCH',{revision:doc.revision,action:'edit',reason:'Correct name',answers:{...doc.answers,firstName:'Corrected',mlhSendEmail:false}},'admin');
+  assert.equal(edited.status,200);assert.equal(edited.data.answers.mlhSendEmail,true);
   const publicDoc=(await request('/me')).data;assert.equal(publicDoc.previousAnswers,undefined);assert.equal(publicDoc.audit,undefined);
 });
 test('300 applicant queue remains paginated and searchable without exposing binaries', async () => {

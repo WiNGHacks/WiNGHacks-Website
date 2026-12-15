@@ -1,6 +1,16 @@
 import React, { useState } from 'react';
+import CityInput from './CityInput';
+import PhoneInput from './PhoneInput';
+import MultiSelect from './MultiSelect';
 import { capitalizedFields, capitalizeWords } from '../../utils/capitalization';
 import { FiEdit2, FiChevronDown, FiChevronUp } from 'react-icons/fi';
+
+function MLHSharingAgreement() {
+  return <>I authorize WiNGHacks to share my application and registration information with Major League Hacking for event administration and agree to the{' '}
+    <a href="https://github.com/MLH/mlh-policies/blob/main/contest-terms.md" target="_blank" rel="noopener noreferrer" className="application-link">MLH Contest Terms</a>{' '}and{' '}
+    <a href="https://www.mlh.com/privacy" target="_blank" rel="noopener noreferrer" className="application-link">Privacy Policy</a>.
+  </>;
+}
 
 export function countWords(str) {
   if (!str || typeof str !== 'string') return 0;
@@ -16,7 +26,14 @@ export function ApplicationFields({
   disabled = false,
   codeOfConductUrl = 'https://static.mlh.io/docs/mlh-code-of-conduct.pdf',
 }) {
-  const visibleFields = fields;
+  // Keep country before both phone and city, including older backend definitions.
+  const visibleFields = [...fields];
+  const countryIndex = visibleFields.findIndex(field => field.key === 'country');
+  const firstDependent = visibleFields.findIndex(field => ['phone', 'city'].includes(field.key));
+  if (countryIndex >= 0 && firstDependent >= 0 && countryIndex > firstDependent) {
+    const [country] = visibleFields.splice(countryIndex, 1);
+    visibleFields.splice(firstDependent, 0, country);
+  }
 
   const handleInputChange = (field, e) => {
     let raw = e.target.value;
@@ -49,12 +66,15 @@ export function ApplicationFields({
         const charCount = typeof val === 'string' ? val.length : 0;
         const hasError = !!errors[f.key];
         const isCheckbox = f.type === 'checkbox';
-        const isRequired = Boolean(f.required || (f.key === 'schoolOther' && answers.school === 'Other') || (f.key === 'pronounsOther' && answers.pronouns === 'Prefer to self-describe'));
+        const conditionalRequired = Boolean(f.requiredWhen && answers[f.requiredWhen.field] === f.requiredWhen.value);
+        const isRequired = Boolean(conditionalRequired || f.required || (f.key === 'schoolOther' && answers.school === 'Other') || (f.key === 'pronounsOther' && answers.pronouns === 'Prefer to self-describe'));
 
         // Hide schoolOther unless school === 'Other'
         if (f.key === 'schoolOther' && answers.school !== 'Other') return null;
         // Hide pronounsOther unless pronouns === 'Prefer to self-describe'
         if (f.key === 'pronounsOther' && answers.pronouns !== 'Prefer to self-describe') return null;
+
+        if (f.requiredWhen && !conditionalRequired) return null;
 
         if (isCheckbox) {
           const isCodeOfConduct = f.key === 'codeOfConduct';
@@ -72,12 +92,12 @@ export function ApplicationFields({
                   onChange={e => onChange(f.key, e.target.checked)}
                   aria-invalid={hasError}
                   aria-required={isRequired}
-                  aria-describedby={hasError ? `error-${f.key}` : undefined}
+                  aria-describedby={[['independentProject', 'codingExperience'].includes(f.key) && 'experience-questions-note', f.description && `description-${f.key}`, hasError && `error-${f.key}`].filter(Boolean).join(' ') || undefined}
                 />
                 <label htmlFor={id}>
                   {isCodeOfConduct ? (
                     <>
-                      I agree to follow the event{' '}
+                      I have read and agree to the{' '}
                       <a
                         href={codeOfConductUrl || 'https://static.mlh.io/docs/mlh-code-of-conduct.pdf'}
                         target="_blank"
@@ -85,12 +105,12 @@ export function ApplicationFields({
                         onClick={e => e.stopPropagation()}
                         className="application-link"
                       >
-                        code of conduct
+                        MLH Code of Conduct
                       </a>
                       .
                     </>
                   ) : (
-                    f.label
+                    f.key === 'mlhShareData' ? <MLHSharingAgreement /> : f.label
                   )}
                   {' '}
                   <span className={`application-agreement-tag ${f.required ? 'required' : 'optional'}`}>
@@ -112,20 +132,38 @@ export function ApplicationFields({
         }
 
         return (
-          <div
-            className={`application-field ${f.type === 'textarea' ? 'wide' : ''}`}
-            key={f.key}
-          >
+          <React.Fragment key={f.key}>
+            {f.key === 'independentProject' && (
+              <p className="application-field-description application-experience-note" id="experience-questions-note">
+                These questions below are only to collect information and will not be used to judge your application. WiNGHacks welcomes all skill levels!
+              </p>
+            )}
+          <div className={`application-field ${f.type === 'textarea' || ['instagramFollow', 'referralSource'].includes(f.key) ? 'wide' : ''}`}>
             <label htmlFor={id}>
               {f.label}
-              {(f.required || (f.key === 'schoolOther' && answers.school === 'Other') || (f.key === 'pronounsOther' && answers.pronouns === 'Prefer to self-describe')) && (
+              {(conditionalRequired || f.required || (f.key === 'schoolOther' && answers.school === 'Other') || (f.key === 'pronounsOther' && answers.pronouns === 'Prefer to self-describe')) && (
                 <span className="application-required" aria-hidden="true">
                   *
                 </span>
               )}
             </label>
 
-            {f.type === 'select' ? (
+            {f.description && !['independentProject', 'codingExperience'].includes(f.key) && <p id={`description-${f.key}`} className="application-field-description">{f.key === 'instagramFollow' ? <>Make sure to follow <a href="https://www.instagram.com/winghacks/" target="_blank" rel="noopener noreferrer">@WiNGHacks</a>. We’ll be posting important application and hackathon updates you won’t want to miss!</> : f.description}</p>}
+
+            {f.type === 'multiselect' ? (
+              <MultiSelect id={id} label={f.label} options={f.options} value={val}
+                onChange={value => onChange(f.key, value)} disabled={disabled} invalid={hasError}
+                describedBy={hasError ? `error-${f.key}` : undefined} />
+            ) : f.key === 'phone' ? (
+              <PhoneInput id={id} country={answers.country || ''} value={val} onChange={value => onChange(f.key, value)}
+                disabled={disabled} required={isRequired} invalid={hasError}
+                describedBy={hasError ? `error-${f.key}` : undefined} />
+            ) : f.key === 'city' ? (
+              <CityInput id={id} country={answers.country || ''} value={val}
+                onChange={value => onChange(f.key, value)} disabled={disabled}
+                maxLength={charLimit} required={isRequired} invalid={hasError}
+                describedBy={hasError ? `error-${f.key}` : undefined} />
+            ) : f.type === 'select' ? (
               <select
                 id={id}
                 value={answers[f.key] || ''}
@@ -133,9 +171,10 @@ export function ApplicationFields({
                 onChange={e => onChange(f.key, e.target.value)}
                 aria-invalid={hasError}
                 aria-required={isRequired}
-                aria-describedby={hasError ? `error-${f.key}` : undefined}
+                aria-describedby={[['independentProject', 'codingExperience'].includes(f.key) && 'experience-questions-note', f.description && `description-${f.key}`, hasError && `error-${f.key}`].filter(Boolean).join(' ') || undefined}
               >
                 <option value="">Choose one</option>
+                {f.key === 'degree' && val && !f.options.includes(val) && <option value={val}>{val}</option>}
                 {f.options.map(o => (
                   <option key={o} value={o}>
                     {o}
@@ -161,16 +200,22 @@ export function ApplicationFields({
                 value={val}
                 maxLength={charLimit}
                 autoCapitalize={capitalizedFields.has(f.key) ? 'words' : 'off'}
-                inputMode={f.key === 'graduationYear' ? 'numeric' : undefined}
-                autoComplete={{firstName: 'given-name', lastName: 'family-name', city: 'address-level2', country: 'country-name'}[f.key]}
+                inputMode={f.type === 'tel' ? 'tel' : f.key === 'graduationYear' ? 'numeric' : undefined}
+                autoComplete={{phone: 'tel', firstName: 'given-name', lastName: 'family-name', city: 'address-level2', country: 'country-name'}[f.key]}
                 pattern={f.key === 'graduationYear' ? '[0-9]*' : undefined}
                 placeholder={
-                  f.key === 'graduationYear'
+                  f.key === 'phone'
+                    ? '123 456 789'
+                    : f.key === 'graduationYear'
                     ? 'e.g. 2027'
                     : f.key === 'discord'
                     ? 'e.g. username'
                     : f.key === 'city'
                     ? 'e.g. Gainesville'
+                    : f.key === 'githubUrl'
+                    ? 'https://github.com/your-username'
+                    : f.key === 'linkedinUrl'
+                    ? 'https://www.linkedin.com/in/your-name'
                     : f.type === 'url'
                     ? 'https://...'
                     : undefined
@@ -179,7 +224,7 @@ export function ApplicationFields({
                 onChange={e => handleInputChange(f, e)}
                 aria-invalid={hasError}
                 aria-required={isRequired}
-                aria-describedby={hasError ? `error-${f.key}` : undefined}
+                aria-describedby={[['independentProject', 'codingExperience'].includes(f.key) && 'experience-questions-note', f.description && `description-${f.key}`, hasError && `error-${f.key}`].filter(Boolean).join(' ') || undefined}
               />
             )}
 
@@ -198,6 +243,7 @@ export function ApplicationFields({
               </p>
             )}
           </div>
+          </React.Fragment>
         );
       })}
     </div>
@@ -215,6 +261,7 @@ export function AnswersReview({
 }) {
   const safeAnswers = answers || {};
   const visibleFields = (fields || []).filter(f => {
+    if (f.requiredWhen && safeAnswers[f.requiredWhen.field] !== f.requiredWhen.value) return false;
     if (f.key === 'schoolOther' && safeAnswers.school !== 'Other') return false;
     if (f.key === 'pronounsOther' && safeAnswers.pronouns !== 'Prefer to self-describe') return false;
     return true;
@@ -225,14 +272,15 @@ export function AnswersReview({
   const isSectionIncomplete = secName => {
     const secFields = visibleFields.filter(f => (f.section || 'General') === secName);
     const hasFieldReq = secFields.some(f => {
-      const val = safeAnswers[f.key];
+      const stored = safeAnswers[f.key];
+      const val = Array.isArray(stored) ? stored.join(', ') : stored;
       const isBlank =
         val === undefined ||
         val === null ||
         (typeof val === 'string' && !val.trim()) ||
         (f.type === 'checkbox' && !val);
       const isOverCharLimit = Boolean(f.maxLength && f.maxLength > 0 && typeof val === 'string' && val.length > f.maxLength);
-      return Boolean(errors[f.key] || (f.required && isBlank) || isOverCharLimit);
+      return Boolean(errors[f.key] || ((f.required || (f.requiredWhen && safeAnswers[f.requiredWhen.field] === f.requiredWhen.value)) && isBlank) || isOverCharLimit);
     });
     const hasResumeReq = secName === 'Resume & links' && Boolean(missingResume || !resume);
     return Boolean(hasFieldReq || hasResumeReq);
@@ -288,14 +336,15 @@ export function AnswersReview({
               <div className="application-accordion-content">
                 <dl className="application-review-list">
                   {secFields.map(f => {
-                    const val = safeAnswers[f.key];
+                    const stored = safeAnswers[f.key];
+      const val = Array.isArray(stored) ? stored.join(', ') : stored;
                     const isBlank =
                       val === undefined ||
                       val === null ||
                       (typeof val === 'string' && !val.trim()) ||
                       (f.type === 'checkbox' && !val);
                     const isOverCharLimit = Boolean(f.maxLength && f.maxLength > 0 && typeof val === 'string' && val.length > f.maxLength);
-                    const hasError = Boolean(errors[f.key] || (f.required && isBlank) || isOverCharLimit);
+                    const hasError = Boolean(errors[f.key] || ((f.required || (f.requiredWhen && safeAnswers[f.requiredWhen.field] === f.requiredWhen.value)) && isBlank) || isOverCharLimit);
 
                     return (
                       <div
@@ -306,19 +355,19 @@ export function AnswersReview({
                           <span className="application-review-label">
                             {f.key === 'codeOfConduct' ? (
                               <>
-                                I agree to follow the event{' '}
+                                I have read and agree to the{' '}
                                 <a
                                   href="https://static.mlh.io/docs/mlh-code-of-conduct.pdf"
                                   target="_blank"
                                   rel="noreferrer noopener"
                                   className="application-link"
                                 >
-                                  code of conduct
+                                  MLH Code of Conduct
                                 </a>
                                 .
                               </>
                             ) : (
-                              f.label
+                              f.key === 'mlhShareData' ? <MLHSharingAgreement /> : f.label
                             )}
                           </span>
                           {f.required && (

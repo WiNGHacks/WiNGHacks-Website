@@ -113,7 +113,7 @@ test('ApplicationFields renders required agreement with red asterisk and link fo
   const link = container.querySelector('.application-link');
   expect(link).not.toBeNull();
   expect(link.getAttribute('href')).toBe('https://static.mlh.io/docs/mlh-code-of-conduct.pdf');
-  expect(link.textContent).toBe('code of conduct');
+  expect(link.textContent).toBe('MLH Code of Conduct');
 
   // Verify error is placed under checkbox
   const errorEl = container.querySelector('.application-checkbox-error');
@@ -221,4 +221,24 @@ test('accessible fields announce required state, error and character help togeth
   for (const id of textarea.getAttribute('aria-describedby').split(' ')) {
     expect(container.querySelector(`#${id}`)).not.toBeNull();
   }
+});
+
+test('race multi-select preserves a legacy answer and adds or removes choices', () => {
+  const onChange = jest.fn();
+  const field = { key: 'raceEthnicity', label: 'Race / ethnicity', type: 'multiselect', options: ['Asian / Pacific Islander', 'White / Caucasian'] };
+  act(() => root.render(<ApplicationFields fields={[field]} answers={{ raceEthnicity: 'Asian / Pacific Islander' }} onChange={onChange} />));
+  const inputs = container.querySelectorAll('.application-multiselect input');
+  expect(inputs[0].checked).toBe(true);
+  act(() => Simulate.change(inputs[1], { target: { checked: true } }));
+  expect(onChange).toHaveBeenLastCalledWith('raceEthnicity', field.options);
+  act(() => Simulate.change(inputs[0], { target: { checked: false } }));
+  expect(onChange).toHaveBeenLastCalledWith('raceEthnicity', []);
+});
+
+test('conditional Other fields appear and are marked required only for Other', () => {
+  const fields = [{ key: 'genderIdentityOther', label: 'Your gender identity', type: 'text', requiredWhen: { field: 'genderIdentity', value: 'Other' } }];
+  act(() => root.render(<ApplicationFields fields={fields} answers={{ genderIdentity: 'Female' }} onChange={() => {}} />));
+  expect(container.querySelector('input')).toBeNull();
+  act(() => root.render(<ApplicationFields fields={fields} answers={{ genderIdentity: 'Other' }} onChange={() => {}} />));
+  expect(container.querySelector('input').getAttribute('aria-required')).toBe('true');
 });

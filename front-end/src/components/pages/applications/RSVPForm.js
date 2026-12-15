@@ -267,7 +267,7 @@ export default function RSVPForm({ setAlreadyRSVP, setRSVPStatus }) {
                   <a
                     target="_blank"
                     rel="noopener noreferrer"
-                    href="https://mlh.io/privacy"
+                    href="https://www.mlh.com/privacy"
                   >
                     Privacy Policy
                   </a>

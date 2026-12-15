@@ -68,7 +68,7 @@ async function main() {
     assert.equal(response.status, expected, `${label}: ${JSON.stringify(data)}`);
     return data;
   }
-  const answers = Object.fromEntries(fields.map(f => [f.key, f.type === 'checkbox' ? true : f.options ? f.options[0] : f.key === 'graduationYear' ? '2028' : f.type === 'url' ? '' : 'Synthetic load test answer']));
+  const answers = Object.fromEntries(fields.map(f => [f.key, f.type === 'checkbox' ? true : f.options ? f.options[0] : f.key === 'phone' ? '+1 (352) 555-0123' : f.key === 'graduationYear' ? '2028' : f.type === 'url' ? '' : 'Synthetic load test answer']));
   const pdf = Buffer.from('%PDF-1.4\n' + 'x'.repeat(100 * 1024) + '\n%%EOF');
   const started = performance.now();
   await pool(people, async person => {

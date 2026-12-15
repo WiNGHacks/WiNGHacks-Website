@@ -1,0 +1,5 @@
+.city-input-options { position: fixed; z-index: 1500; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; list-style: none; margin: 0; padding: 4px; border: 1px solid #aab5a8; border-radius: 12px; background: #fffefb; color: #203628; font: 400 16px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.city-input-options li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 44px; padding: 10px 12px; border-radius: 8px; cursor: pointer; overflow-wrap: anywhere; }
+.city-input-options li:is(:hover, [aria-selected=true]) { background: #e7eddb; }
+.city-input-options li small { font-size: 13px; color: #4e624c; text-align: right; }
+@media (max-width: 540px) { .city-input-options li { flex-direction: column; gap: 2px; } .city-input-options li small { text-align: left; } }

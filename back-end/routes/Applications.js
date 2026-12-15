@@ -4,7 +4,7 @@ const { ObjectId } = require('mongodb');
 const { createHash } = require('node:crypto');
 const { scheduleEmail } = require('../emails/jobs');
 const { requireAuth, requireAdmin, requirePortalAccess } = require('../middleware/auth');
-const { fields, season, statuses, maxResumeBytes, validateAnswers, publicApplication } = require('../applications/definition');
+const { fields, retiredAgreements, season, statuses, maxResumeBytes, validateAnswers, publicApplication } = require('../applications/definition');
 const profileStatus = { pending: 'Applied', in_review: 'Applied', accepted: 'Accepted', waitlisted: 'Waitlisted', rejected: 'Rejected' };
 const fail = (status, message, extra = {}) => Object.assign(new Error(message), { status, ...extra });
 const defaultDecisionReleaseAt = process.env.DECISION_RELEASE_AT || '2027-02-01T18:00:00.000Z';
@@ -188,7 +188,7 @@ function createApplicationRouter({ db = () => mongoose.connection.db, authentica
     } else if (action === 'edit') {
       if (doc.deletedAt) throw fail(409, 'Restore this application before editing.');
       const preservedAnswers = { ...req.body.answers };
-      for (const field of fields.filter(f => f.type === 'checkbox')) {
+      for (const field of [...fields.filter(f => f.type === 'checkbox'), ...retiredAgreements.map(key => ({ key }))]) {
         if (doc.answers[field.key] === undefined) delete preservedAnswers[field.key];
         else preservedAnswers[field.key] = doc.answers[field.key];
       }

@@ -379,25 +379,15 @@ function ApplicationDetail({ initial, config, api, user, onClose, onSaved }) {
           </span>
         </div>
         <div className="admin-key-tile">
-          <span className="admin-key-label">Graduation Year</span>
+          <span className="admin-key-label">Coding Experience</span>
           <span className="admin-key-value">
-            {safeAnswers.graduationYear || "—"}
+            {safeAnswers.codingExperience || "—"}
           </span>
-        </div>
-        <div className="admin-key-tile">
-          <span className="admin-key-label">Hackathon Experience</span>
-          <span className="admin-key-value">
-            {safeAnswers.experience || "—"}
-          </span>
-        </div>
-        <div className="admin-key-tile">
-          <span className="admin-key-label">Discord Username</span>
-          <span className="admin-key-value">{safeAnswers.discord || "—"}</span>
         </div>
         <div className="admin-key-tile">
           <span className="admin-key-label">Location</span>
           <span className="admin-key-value">
-            {[safeAnswers.city, safeAnswers.country]
+            {[safeAnswers.country]
               .filter(Boolean)
               .join(", ") || "—"}
           </span>

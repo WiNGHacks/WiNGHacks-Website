@@ -25,7 +25,7 @@ const people = [
 const profileStatus = { pending: 'Applied', accepted: 'Accepted', waitlisted: 'Waitlisted', rejected: 'Rejected' };
 
 function answersFor(person, index) {
-  const [firstName, lastName, , school, major, experience] = person;
+  const [firstName, lastName, , school, major] = person;
   const values = {
     firstName,
     lastName,
@@ -37,10 +37,20 @@ function answersFor(person, index) {
     country: 'United States',
     school,
     schoolOther: '',
+    phone: '+1 (352) 555-0123',
+    collegeYear: 'Junior',
     degree: index === 7 ? 'Graduate' : 'Undergraduate',
     major,
     graduationYear: String(2027 + (index % 4)),
-    experience,
+    hackathonCount: index % 2 ? '1' : 'This will be my first hackathon!',
+    independentProject: 'Yes!',
+    codingExperience: '1–2 years',
+    instagramFollow: 'Yes',
+    referralSource: 'Website',
+    eventIdeas: 'Beginner-friendly web development and a board game social.',
+    ageConfirmation: true,
+    photoVideoConsent: true,
+    inPersonAcknowledgment: true,
     resumeUrl: '',
     githubUrl: `https://github.com/winghacks-mock-${index + 1}`,
     portfolioUrl: index % 2 ? `https://example.com/mock-${index + 1}` : '',
@@ -49,10 +59,9 @@ function answersFor(person, index) {
     project: `I built a small community project that helps students find campus resources and practice collaborating across different technical backgrounds.`,
     collaboration: `I listen carefully, document decisions, ask teammates what support they need, and make space for everyone to contribute.`,
     accessibility: index % 4 === 0 ? 'A quiet workspace would help me focus during longer work sessions.' : '',
-    accurate: true,
     codeOfConduct: true,
-    reviewConsent: true,
-    sponsorConsent: index % 2 === 0,
+    mlhShareData: true,
+    mlhSendEmail: false,
   };
   return Object.fromEntries(fields.map(field => [field.key, values[field.key]]));
 }

@@ -1,0 +1,8 @@
+City suggestions derived from GeoNames cities1000, admin1CodesASCII and countryInfo.
+Downloaded: 2026-12-14
+Source: https://download.geonames.org/export/dump/
+License: Creative Commons Attribution 4.0 https://creativecommons.org/licenses/by/4.0/
+GeoNames: https://www.geonames.org/
+Changes: selected city/region names; grouped by country; duplicates merged; ordered by population.
+Coverage: United States and Canada only; places over 1,000 inhabitants and selected administrative seats; not exhaustive.
+Refresh: python3 scripts/build-city-data.py (from front-end).
