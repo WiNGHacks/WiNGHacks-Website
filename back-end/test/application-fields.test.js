@@ -1,5 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+process.env.AGE_ELIGIBILITY_AT = '2027-02-05T00:00:00-05:00';
 const { fields, validateAnswers, validator } = require('../applications/definition');
 const check = (phone, country) => validateAnswers({ phone, country }, true).phone;
 test('US and Canada phone number validation', () => {

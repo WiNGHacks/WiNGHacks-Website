@@ -1,3 +1,4 @@
+const { configuredDate } = require('../utils/scheduleConfig');
 const { ObjectId } = require('mongodb');
 const { renderEmail, kinds } = require('./templates');
 
@@ -69,6 +70,7 @@ function safeError(error) {
 }
 
 async function processDueEmailJobs(db, mailer, { limit = 25, now = () => new Date(), workerId = `worker-${process.pid}`, lockTimeoutMs = 10 * 60 * 1000, jobIds } = {}) {
+  const rsvpDeadline = configuredDate('RSVP_DEADLINE');
   // Preserve unresolved jobs. Completed jobs expire 90 days after completion.
   await db.collection('email_jobs').updateMany(
     { state: { $in: ['sent', 'cancelled'] }, expiresAt: { $exists: false } },
@@ -81,7 +83,7 @@ async function processDueEmailJobs(db, mailer, { limit = 25, now = () => new Dat
     if (!job) break;
     summary.claimed += 1;
     if (job.kind === 'rsvp_reminder' && job.idempotencyKey.startsWith('rsvp-reminder:')) {
-      const deadline = new Date(process.env.RSVP_DEADLINE || '2027-02-10T18:00:00.000Z');
+      const deadline = rsvpDeadline;
       const id = job.payload?.profileId;
       const profile = ObjectId.isValid(id || '') && await db.collection('users').findOne({ _id: new ObjectId(id), status: 'Accepted', acceptedRSVP: { $nin: ['yes', 'no'] } });
       const application = profile && await db.collection('applications').findOne({ profileId: profile._id, season: job.payload.season, state: 'submitted', reviewStatus: 'accepted', deletedAt: null });

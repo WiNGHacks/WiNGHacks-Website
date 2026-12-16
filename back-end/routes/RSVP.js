@@ -1,3 +1,4 @@
+const { configuredDate } = require('../utils/scheduleConfig');
 const express = require('express');
 const router = express.Router();
 const RSVP = require('../models/RSVP');
@@ -29,7 +30,7 @@ function createSubmitRsvp({ rsvps = RSVP, users = Users, transact = transaction,
     return async (req, res) => {
         try {
         const acceptedRSVP = req.body.acceptedRSVP;
-        const deadline = new Date(process.env.RSVP_DEADLINE || '2027-02-10T18:00:00.000Z');
+        const deadline = configuredDate('RSVP_DEADLINE');
         if (!Number.isFinite(deadline.getTime()) || now() >= deadline) return res.status(403).json({ message: 'The RSVP deadline has passed.' });
         if (req.user.status !== 'Accepted') {
             return res.status(403).json({ message: 'Only accepted hackers can submit an RSVP.' });
@@ -97,6 +98,7 @@ function createSubmitRsvp({ rsvps = RSVP, users = Users, transact = transaction,
         });
         return res.status(200).json({ message: 'RSVP saved.', acceptedRSVP });
         } catch (_error) {
+            if (_error.code === 'SCHEDULE_CONFIG_INVALID') return res.status(503).json({ message: 'RSVP is temporarily unavailable because its deadline has not been configured.' });
             if (_error.status === 409) return res.status(409).json({ message: 'Your application status changed. Refresh and try again.' });
             return res.status(500).json({ message: 'Unable to save your RSVP. Please try again.' });
         }
@@ -104,7 +106,10 @@ function createSubmitRsvp({ rsvps = RSVP, users = Users, transact = transaction,
 }
 
 router.use(requireAuth, requirePortalAccess);
-router.get('/config', (_req, res) => res.json({ deadline: process.env.RSVP_DEADLINE || '2027-02-10T18:00:00.000Z' }));
+router.get('/config', (_req, res) => {
+    try { res.json({ deadline: configuredDate('RSVP_DEADLINE').toISOString() }); }
+    catch { res.status(503).json({ message: 'The RSVP deadline has not been configured.' }); }
+});
 
 router.post('/submit', createSubmitRsvp());
 

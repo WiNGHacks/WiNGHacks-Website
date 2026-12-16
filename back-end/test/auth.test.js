@@ -145,6 +145,8 @@ test('Clerk HTTP integration protects routes and rejects obsolete authentication
     let account = new Users({ _id: id, clerkUserId: clerkId, email: 'hacker@example.com', admin: false });
     const originalFindOne = Users.findOne;
     const originalSecret = process.env.CLERK_SECRET_KEY;
+    const originalRsvpDeadline = process.env.RSVP_DEADLINE;
+    process.env.RSVP_DEADLINE = new Date(Date.now() + 86400000).toISOString();
     process.env.CLERK_SECRET_KEY = 'sk_test_local_only';
     const originalGetUser = clerkClient.users.getUser;
     clerkClient.users.getUser = async () => identity;
@@ -198,6 +200,8 @@ test('Clerk HTTP integration protects routes and rejects obsolete authentication
             assert.equal((await request(path, null, method)).status, 410);
         }
     } finally {
+        if (originalRsvpDeadline === undefined) delete process.env.RSVP_DEADLINE;
+        else process.env.RSVP_DEADLINE = originalRsvpDeadline;
         Users.findOne = originalFindOne;
         clerkClient.users.getUser = originalGetUser;
         if (originalSecret === undefined) delete process.env.CLERK_SECRET_KEY;

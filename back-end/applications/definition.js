@@ -1,3 +1,6 @@
+const { configuredDate } = require('../utils/scheduleConfig');
+const ageEligibilityAt = configuredDate('AGE_ELIGIBILITY_AT', process.env, { required: false });
+const ageEligibilityLabel = ageEligibilityAt ? ageEligibilityAt.toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric' }) : 'the start of the event';
 const countries = ['United States', 'Canada'];
 const universities = ['University of Florida','Florida State University','University of Central Florida','University of South Florida','Florida International University','University of Miami','Florida Atlantic University','Florida A&M University','Georgia Institute of Technology','University of Georgia','Massachusetts Institute of Technology','Stanford University','Harvard University','Carnegie Mellon University','University of Michigan','University of California, Berkeley','University of Illinois Urbana-Champaign','Purdue University','University of Texas at Austin','Cornell University','Columbia University','University of Pennsylvania','New York University','Princeton University','Yale University','Duke University','University of North Carolina at Chapel Hill','Virginia Tech','University of Virginia','Ohio State University','University of Washington','University of California, Los Angeles','University of Southern California','California Institute of Technology','Rice University','Emory University','Vanderbilt University','University of Wisconsin-Madison','University of Minnesota','University of Maryland','Rutgers University','Penn State University','Boston University','Northeastern University','University of Toronto','University of Waterloo','University of British Columbia','McGill University','Other'];
 const fields = [
@@ -29,7 +32,7 @@ const fields = [
   ['referralSource', 'Short answers', 'How did you learn about WiNGHacks? (optional)', 'select', 80, false, ['Instagram', 'Discord / Slack', 'LinkedIn', 'Word of mouth', 'Website', 'Class shoutout', 'Other']],
   ['referralSourceOther', 'Short answers', 'How else did you hear about WiNGHacks?', 'text', 200],
   ['finalComments', 'Short answers', 'Final comments (optional)', 'textarea', 2500, false, null, 'Anything else you’d like to share!'],
-  ['ageConfirmation', 'Review & agreements', 'I confirm I will be 18 years or older by February 5, 2027, as required to participate in WiNGHacks.', 'checkbox', null, true],
+  ['ageConfirmation', 'Review & agreements', `I confirm I will be 18 years or older by ${ageEligibilityLabel}, as required to participate in WiNGHacks.`, 'checkbox', null, true],
   ['photoVideoConsent', 'Review & agreements', 'I consent to WiNGHacks taking photos and videos throughout the event for promotional use.', 'checkbox', null, true],
   ['inPersonAcknowledgment', 'Review & agreements', 'I understand WiNGHacks is an in-person-only event and my in-person attendance is expected if I am accepted. WiNGHacks provides free meals but does not cover transportation costs.', 'checkbox', null, true],
   ['codeOfConduct', 'Review & agreements', 'I have read and agree to the MLH Code of Conduct.', 'checkbox', null, true],

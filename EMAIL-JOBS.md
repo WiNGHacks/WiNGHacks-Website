@@ -15,7 +15,7 @@ Local and production use the same setting names, but different database connecti
 - `front-end/.env.local`: `REACT_APP_CLERK_PUBLISHABLE_KEY`, `REACT_APP_API_BASE_URL`, and `REACT_APP_PORTAL_ADMIN_ONLY`. The external `REACT_APP_APPLICATION_FORM` link is optional; leave it unset for the built-in form.
 - Render backend: `DB_URI`, matching live `CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`, `NODE_ENV`, `FRONT_END_URL`, `ALLOWED_ORIGINS`, `PORTAL_ADMIN_ONLY`, `APPLICATION_SEASON`, `APPLICATIONS_OPEN`, optional `APPLICATION_DEADLINE`, `DECISION_RELEASE_AT`, and `RSVP_DEADLINE`. Gmail credentials and reminder dates are not needed on this web service because GitHub sends the emails. `EXPECTED_DB_NAME` is only needed there if running database preparation scripts.
 - Render frontend: `REACT_APP_CLERK_PUBLISHABLE_KEY` (matching backend live instance), `REACT_APP_API_BASE_URL` (production backend URL), and `REACT_APP_PORTAL_ADMIN_ONLY` (matching backend preview mode). Rebuild after changing these.
-- GitHub `production-email` secrets: `DB_URI` (same production database as Render), `EMAIL`, `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`. Variables: `APPLICATION_SEASON`, `RSVP_DEADLINE`, `RSVP_REMINDER_DATES`. Defaults are in the workflow. `EMAIL_WORKER_EXPECTED_DB` and batch size are already set by the workflow.
+- GitHub `production-email` secrets: `DB_URI` (same production database as Render), `EMAIL`, `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`. Variables: `APPLICATION_SEASON`, `RSVP_DEADLINE`, `RSVP_REMINDER_DATES`. There are no built-in deadline or reminder-date defaults. `EMAIL_WORKER_EXPECTED_DB` and batch size are already set by the workflow.
 
 Unused legacy settings can be removed: `EMAIL_PASSWORD`, `LOGIN_URL`, `JWT_SECRET`, `DEV_EMAIL_VERIFICATION`, and old frontend login/signup/finduser/verification/send-email endpoint variables. `MIGRATION_CLERK_SECRET_KEY` is only used for an explicit one-time migration, not normal operation.
 
@@ -29,15 +29,15 @@ After checking, an administrator can POST `/email-jobs/JOB_ID/reconcile` with `o
 
 ## Development tests
 
-Set `DECISION_RELEASE_AT` on the Render backend to an ISO timestamp with a timezone to change the default decision notification time shown to organizers. It defaults to `2027-02-01T18:00:00.000Z`. Organizers can override it per decision. Changing this variable requires a backend deploy and does not reschedule jobs already queued. The GitHub worker uses the scheduled time stored on each job, so it does not need this variable.
+Set `DECISION_RELEASE_AT` on the Render backend to an ISO timestamp with a timezone to change the default decision notification time shown to organizers. It is required; there is no built-in date fallback. Organizers can override it per decision. Changing this variable requires a backend deploy and does not reschedule jobs already queued. The GitHub worker uses the scheduled time stored on each job, so it does not need this variable.
 
 ### Automatic RSVP reminders
 
-Each worker run checks for reminders due February 7 and February 9, 2027 at 1 PM EST. Only accepted, submitted applications whose profile is Accepted and has neither a yes nor a no RSVP qualify. Each date has a unique key per hacker and season. Before sending, the worker checks acceptance, RSVP response, and deadline again; reminders that no longer apply are cancelled.
+Each worker run checks the dates configured in `RSVP_REMINDER_DATES`. Blank or missing reminder dates disable automatic reminders. Only accepted, submitted applications whose profile is Accepted and has neither a yes nor a no RSVP qualify. Each date has a unique key per hacker and season. Before sending, the worker checks acceptance, RSVP response, and deadline again; reminders that no longer apply are cancelled.
 
-The scheduler catches up for 24 hours after each reminder time, then skips that batch. Nothing is scheduled or sent after the RSVP deadline (February 10, 2027 at 1 PM EST). Delivery happens on the next successful cron-job.org-triggered worker run.
+The scheduler catches up for 24 hours after each reminder time, then skips that batch. Nothing is scheduled or sent after the RSVP deadline (configured with `RSVP_DEADLINE`). Delivery happens on the next successful cron-job.org-triggered worker run.
 
-Optional variables in GitHub's `production-email` environment: `APPLICATION_SEASON`, `RSVP_DEADLINE`, and `RSVP_REMINDER_DATES` (comma-separated ISO timestamps). The workflow includes the defaults above. Keep the worker's deadline consistent with Render's `RSVP_DEADLINE`; Render variables are not automatically available to GitHub Actions.
+Set `RSVP_DEADLINE` in GitHub's `production-email` environment variables. Set `RSVP_REMINDER_DATES` to comma-separated ISO timestamps with timezones, or leave it blank for no automatic reminders. `APPLICATION_SEASON` identifies the application cycle. The workflow supplies no fallback deadline or reminder dates. Keep the worker's deadline consistent with Render's `RSVP_DEADLINE`; Render variables are not automatically available to GitHub Actions.
 
 
 Dry-run one job without sending email:

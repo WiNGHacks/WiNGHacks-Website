@@ -27,4 +27,4 @@ const { scheduleRsvpReminders } = require('../emails/reminders');
     console.log(JSON.stringify({ database: db.databaseName, remindersCreated: reminders.created, ...summary }));
     if (summary.retried || summary.failed || summary.uncertain) process.exitCode = 1;
   } finally { await client.close(); }
-})().catch(() => { console.error('Email worker failed. Check database and Gmail configuration.'); process.exitCode = 1; });
+})().catch(error => { console.error(error.code === 'SCHEDULE_CONFIG_INVALID' ? error.message : 'Email worker failed. Check database and Gmail configuration.'); process.exitCode = 1; });

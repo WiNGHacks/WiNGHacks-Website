@@ -1,8 +1,9 @@
+const { configuredDate } = require('../utils/scheduleConfig');
 const { scheduleEmail } = require('./jobs');
 
 function reminderSettings(env = process.env) {
-  const deadline = new Date(env.RSVP_DEADLINE || '2027-02-10T18:00:00.000Z');
-  const dates = (env.RSVP_REMINDER_DATES || '2027-02-07T18:00:00.000Z,2027-02-09T18:00:00.000Z').split(',').map(value => new Date(value.trim()));
+  const deadline = configuredDate('RSVP_DEADLINE', env);
+  const dates = (env.RSVP_REMINDER_DATES || '').split(',').map(value => value.trim()).filter(Boolean).map(value => configuredDate('RSVP_REMINDER_DATES', { RSVP_REMINDER_DATES: value }));
   if (!Number.isFinite(deadline.getTime()) || dates.some(date => !Number.isFinite(date.getTime()) || date >= deadline)) throw new Error('Invalid RSVP reminder dates.');
   return { deadline, dates, season: env.APPLICATION_SEASON || '2027' };
 }

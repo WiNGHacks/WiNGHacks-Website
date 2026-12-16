@@ -1,5 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+process.env.RSVP_DEADLINE = '2027-02-10T18:00:00.000Z';
 const { createSubmitRsvp: createHandler } = require('../routes/RSVP');
 const createSubmitRsvp = options => createHandler({ transact: operation => operation(undefined), enqueue: async () => {}, ...options });
 
@@ -115,7 +116,7 @@ test('only attendance confirmations queue trusted, repeatable jobs within the tr
 });
 test('RSVP closes exactly at the deadline without writes or emails', async () => {
     let writes = 0;
-    const handler = createSubmitRsvp({ now: () => new Date(process.env.RSVP_DEADLINE || '2027-02-10T18:00:00.000Z'), transact: async () => writes++, enqueue: async () => writes++ });
+    const handler = createSubmitRsvp({ now: () => new Date(process.env.RSVP_DEADLINE), transact: async () => writes++, enqueue: async () => writes++ });
     for (const decision of ['yes', 'no']) {
         const res = response();
         await handler({ user: accepted, body: validBody({ acceptedRSVP: decision }) }, res);
@@ -144,4 +145,17 @@ test('meal selections reject unknown meals and contradictory no-meal choices', a
         assert.equal(res.statusCode, 400);
     }
     assert.equal(writes, 0);
+});
+
+test('unconfigured RSVP deadline fails closed without writes or emails', async () => {
+    const previous = process.env.RSVP_DEADLINE;
+    delete process.env.RSVP_DEADLINE;
+    try {
+        let writes = 0;
+        const handler = createSubmitRsvp({ transact: async () => writes++, enqueue: async () => writes++ });
+        const res = response();
+        await handler({ user: accepted, body: validBody() }, res);
+        assert.equal(res.statusCode, 503);
+        assert.equal(writes, 0);
+    } finally { process.env.RSVP_DEADLINE = previous; }
 });
