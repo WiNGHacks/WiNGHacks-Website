@@ -89,8 +89,8 @@ function createSubmitRsvp({ rsvps = RSVP, users = Users, transact = transaction,
             // do not remain in organizer attendance lists.
             await rsvps.deleteOne({ userId: String(req.user._id) }, { session });
         }
-        if (acceptedRSVP === 'yes') await enqueue({
-            kind: 'rsvp_confirmed',
+        await enqueue({
+            kind: acceptedRSVP === 'yes' ? 'rsvp_confirmed' : 'rsvp_declined',
             to: req.user.email,
             idempotencyKey: `rsvp:${season}:${req.user._id}:${acceptedRSVP}`,
             payload: { firstName: req.user.firstName, portalUrl: new URL('/portal', process.env.FRONT_END_URL || 'https://winghacks.com').toString() },

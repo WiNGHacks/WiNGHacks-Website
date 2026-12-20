@@ -95,7 +95,7 @@ test('database failures return a generic error', async () => {
     assert.ok(!JSON.stringify(res.body).includes('private details'));
 });
 
-test('only attendance confirmations queue trusted, repeatable jobs within the transaction', async () => {
+test('both RSVP responses queue trusted, repeatable jobs within the transaction', async () => {
     const jobs = [];
     const session = { marker: true };
     const handler = createSubmitRsvp({
@@ -104,15 +104,19 @@ test('only attendance confirmations queue trusted, repeatable jobs within the tr
         users: { findOneAndUpdate: async () => accepted },
         enqueue: async (job, options) => { assert.equal(options.session, session); jobs.push(job); },
     });
-    for (const decision of ['yes', 'yes', 'no']) {
+    for (const decision of ['yes', 'yes', 'no', 'no']) {
         const res = response();
         await handler({ user: accepted, body: validBody({ acceptedRSVP: decision, email: 'forged@example.com' }) }, res);
         assert.equal(res.statusCode, 200);
     }
     assert.equal(jobs[0].kind, 'rsvp_confirmed');
-    assert.equal(jobs.length, 2);
+    assert.equal(jobs.length, 4);
     assert.equal(jobs[0].to, accepted.email);
     assert.equal(jobs[0].idempotencyKey, jobs[1].idempotencyKey);
+    assert.equal(jobs[2].kind, 'rsvp_declined');
+    assert.equal(jobs[2].to, accepted.email);
+    assert.equal(jobs[2].idempotencyKey, jobs[3].idempotencyKey);
+    assert.notEqual(jobs[0].idempotencyKey, jobs[2].idempotencyKey);
 });
 test('RSVP closes exactly at the deadline without writes or emails', async () => {
     let writes = 0;
