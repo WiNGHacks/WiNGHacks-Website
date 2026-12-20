@@ -42,7 +42,7 @@ jobs:
           RSVP_DEADLINE: ${{ vars.RSVP_DEADLINE }}
           RSVP_REMINDER_DATES: ${{ vars.RSVP_REMINDER_DATES }}
           DB_URI: ${{ secrets.DB_URI }}
-          EMAIL: ${{ secrets.EMAIL }}
+          EMAIL: ${{ vars.EMAIL }}
           EMAIL_REPLY_TO: ${{ vars.EMAIL_REPLY_TO }}
           GMAIL_CLIENT_ID: ${{ secrets.GMAIL_CLIENT_ID }}
           GMAIL_CLIENT_SECRET: ${{ secrets.GMAIL_CLIENT_SECRET }}
