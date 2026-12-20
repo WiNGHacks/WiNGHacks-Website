@@ -52,6 +52,7 @@ function createGmailMailer({ env = process.env, fetchImpl = fetch } = {}) {
         const mime = await new MailComposer({
             ...options,
             from: { name: 'WiNGHacks Team', address: env.EMAIL },
+            replyTo: env.EMAIL_REPLY_TO || options.replyTo,
             disableFileAccess: true,
             disableUrlAccess: true,
         }).compile().build();

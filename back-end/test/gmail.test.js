@@ -58,3 +58,19 @@ test('coalesces simultaneous refresh requests', async () => {
     await Promise.all([mailer.sendMail(mail), mailer.sendMail(mail)]);
     assert.equal(refreshes, 1);
 });
+
+
+test('a dedicated sender directs replies to the configured team inbox', async () => {
+    let mime;
+    const mailer = createGmailMailer({
+        env: { ...env, EMAIL_REPLY_TO: 'team@example.com' },
+        fetchImpl: async (url, options) => {
+            if (url.includes('oauth2')) return response({ access_token: 'access' });
+            mime = Buffer.from(JSON.parse(options.body).raw, 'base64url').toString();
+            return response({ id: 'message' });
+        },
+    });
+    await mailer.sendMail(mail);
+    assert.match(mime, /From: WiNGHacks Team <sender@example.com>/);
+    assert.match(mime, /Reply-To: team@example.com/);
+});
