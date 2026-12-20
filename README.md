@@ -3,6 +3,10 @@ WiNGHacks is the University of Florida (UF)'s first hackathon specifically creat
 
 The goal of our hackathon is to create a welcoming learning and growing environment for underrepresented genders in the tech industry. We hope to remove the barrier of entry to these events for many people, especially first-time hackers, and help them reap the many benefits that hackathons bring.
 
+## System architecture
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the frontend, API, MongoDB data model, authentication, notification worker, external services, and deployment boundaries, with editable Mermaid diagrams and source references. Open the [system overview SVG](docs/architecture/system-architecture.svg) for a shareable visual.
+
 ## Local development
 
 Use Node.js 22.x and run `npm ci` in each app directory after pulling dependency changes. The frontend uses Vite for builds and local serving, with standalone Jest and ESLint. Existing `REACT_APP_*` environment names are preserved; no Render environment renaming is needed.

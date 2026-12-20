@@ -68,7 +68,7 @@ export default function HackerApplication({ onClosedChange } = {}) {
   }, [store, recovery.length]);
 
   useEffect(() => {
-    if (store && !store.dirty && recoveredKey.current && !store.conflicts.length) {
+    if (store && !store.dirty && recoveredKey.current && !store.paused) {
       try { store.storage.removeItem(recoveredKey.current); recoveredKey.current = null; } catch { /* Keep recovery copy. */ }
     }
   });
@@ -138,7 +138,7 @@ export default function HackerApplication({ onClosedChange } = {}) {
   const isReviewStep = step === reviewStepIndex;
   const isResumeStep = resumeStepIndex !== -1 && step === resumeStepIndex;
   const fields = config.fields.filter(f => f.section === sections[step]);
-  const disabled = store.locked || store.busy || recovery.length > 0 || store.conflicts.length > 0;
+  const disabled = store.locked || store.busy || recovery.length > 0 || store.paused;
   const activeErrors = { ...(store?.serverErrors || {}), ...errors };
 
   const missingRequired = config.fields.filter(f => {
@@ -225,19 +225,16 @@ export default function HackerApplication({ onClosedChange } = {}) {
         </section>
       )}
 
-      {store.conflicts.length > 0 && (
-        <section className="application-alert">
-          <h2>Choose which changes to keep</h2>
-          <p>Another tab or reviewer changed these answers. All other changes were combined automatically.</p>
-          {store.conflicts.map(key => (
-            <div className="application-conflict" key={key}>
-              <h3>{config.fields.find(f => f.key === key)?.label || key}</h3>
-              <p>Your copy: {String(store.answers[key] ?? '')}</p>
-              <p>Saved copy: {String(store.doc.answers[key] ?? '')}</p>
-              <button type="button" onClick={() => store.resolve(key, true)}>Keep my answer</button>
-              <button type="button" onClick={() => store.resolve(key, false)}>Use saved answer</button>
-            </div>
-          ))}
+      {store.paused && (
+        <section className="application-alert application-autosave-paused" role="alert" aria-labelledby="application-conflict-title">
+          <h2 id="application-conflict-title">Autosaving paused</h2>
+          <p>Your application was updated in another tab or by an organizer. Your edits in this tab have not been saved.</p>
+          <p>To continue editing, load the latest saved answers or replace them with this tab’s answers. Loading saved answers discards your unsaved edits.</p>
+          {store.locked && <p>This application is no longer editable. You can load the saved answers; your unsaved copy remains backed up in this browser until then.</p>}
+          <div className="application-actions">
+            <button type="button" onClick={() => { setErrors({}); store.resolve(false); }}>Load saved answers</button>
+            <button type="button" disabled={store.locked} onClick={() => { setErrors({}); store.resolve(true); }}>Keep this tab’s answers</button>
+          </div>
         </section>
       )}
 
@@ -491,10 +488,10 @@ export default function HackerApplication({ onClosedChange } = {}) {
                 )}
               </div>
 
-              <div className="application-save-bottom" role="status" aria-live="polite">
+              <div className={`application-save-bottom${store.paused ? ' is-paused' : ''}`} role="status" aria-live="polite">
                 {store.dirty || store.pending || store.busy ? <FiSave aria-hidden="true" /> : <FiCheckCircle aria-hidden="true" />}
                 <span>
-                  {store.busy ? 'Working...' : store.pending ? 'Saving...' : store.dirty ? 'Unsaved changes (saving...)' : store.doc.updatedAt ? `Saved · ${new Date(store.doc.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : 'Draft saved'}
+                  {store.paused ? 'Autosaving paused' : store.busy ? 'Working...' : store.pending ? 'Saving...' : store.dirty ? 'Unsaved changes (saving...)' : store.doc.updatedAt ? `Saved · ${new Date(store.doc.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : 'Draft saved'}
                 </span>
               </div>
             </div>

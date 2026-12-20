@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-19T20:38:28.871194+00:00",
+  "title": "Design System: WiNGHacks engineering interview V2",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "notes-overlay",
+        "value": "0 8px 24px #21211F18",
+        "purpose": "Presenter notes only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "slide-fade",
+        "value": "opacity .22s ease-out",
+        "purpose": "Slide visibility."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation-duration:0.01ms;transition-duration:0.2s",
+        "purpose": "Source reduced-motion override."
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Presentation button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Browser presenter chrome.",
+      "html": "<button class=\"ds-button\">Next</button>",
+      "css": ".ds-button{font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif;font-size:14px;border:1px solid #A4A69C;background:#fff;color:#21211F;padding:8px 12px;cursor:pointer;border-radius:4px}.ds-button:hover{background:#E8E9E1}.ds-button:focus-visible{outline:3px solid #A16E55;outline-offset:4px}.ds-button:disabled{opacity:.45;cursor:default}.ds-button[aria-pressed=true]{background:#21211F;color:#fff}"
+    },
+    {
+      "name": "Pressed button",
+      "kind": "button",
+      "refersTo": "button-pressed",
+      "description": "Browser presenter chrome.",
+      "html": "<button class=\"ds-button\" aria-pressed=\"true\">Next</button>",
+      "css": ".ds-button{font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif;font-size:14px;border:1px solid #A4A69C;background:#fff;color:#21211F;padding:8px 12px;cursor:pointer;border-radius:4px}.ds-button:hover{background:#E8E9E1}.ds-button:focus-visible{outline:3px solid #A16E55;outline-offset:4px}.ds-button:disabled{opacity:.45;cursor:default}.ds-button[aria-pressed=true]{background:#21211F;color:#fff}"
+    },
+    {
+      "name": "Disabled button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Browser presenter chrome.",
+      "html": "<button class=\"ds-button\" disabled>Next</button>",
+      "css": ".ds-button{font-family:\"Helvetica Neue\",Helvetica,Arial,sans-serif;font-size:14px;border:1px solid #A4A69C;background:#fff;color:#21211F;padding:8px 12px;cursor:pointer;border-radius:4px}.ds-button:hover{background:#E8E9E1}.ds-button:focus-visible{outline:3px solid #A16E55;outline-offset:4px}.ds-button:disabled{opacity:.45;cursor:default}.ds-button[aria-pressed=true]{background:#21211F;color:#fff}"
+    },
+    {
+      "name": "Topic panel",
+      "kind": "card",
+      "refersTo": "topic-panel",
+      "description": "Serif heading with semantic supporting bullets.",
+      "html": "<section class=\"ds-panel\"><h3>Purpose</h3><ul><li>Manage hackathon admissions</li><li>Preserve applicants\u2019 work</li></ul></section>",
+      "css": ".ds-panel{width:528px;height:546px;position:relative;background:#E8E9E1;border-radius:27px;color:#21211F}.ds-panel h3{position:absolute;left:36px;top:37.5px;width:456px;margin:0;font:700 42px/1.2 Georgia}.ds-panel ul{position:absolute;left:36px;top:153px;width:456px;box-sizing:border-box;margin:0;padding-left:34px;font:400 42px/1.2 \"Helvetica Neue\"}.ds-panel li{margin:0 0 28px}.ds-panel li:last-child{margin-bottom:0}.ds-panel li::marker{color:#A16E55}"
+    },
+    {
+      "name": "Source and folio",
+      "kind": "custom",
+      "description": "Evidence attribution and slide number.",
+      "html": "<div class=\"ds-source\"><span>Local test; not production capacity.</span><span>6</span></div>",
+      "css": ".ds-source{display:flex;justify-content:space-between;font:400 24px/1.2 \"Helvetica Neue\";color:#62635D}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Clear topics, concise panels",
+    "overview": "This record governs only the interview presentation. V2 replaces the earlier white/pine, single-family direction with the user's requested topic titles, bullet lists and reference-led panel formatting. The shipped HTML, `.build/revise-deck.mjs` and V2 contact sheet establish the actual system; this document does not change the website's design rules.\n\nWarm offwhite slides and pale gray panels organize a short technical talk. Bold sans-serif topic titles orient the audience; bold serif panel headings divide the supporting points. Editable diagrams and short lists support the speaker rather than reproducing the script. No raster assets ship.",
+    "keyCharacteristics": [
+      "Direct topic titles.",
+      "Three equal rounded panels on content slides other than architecture.",
+      "Georgia panel headings and Helvetica Neue body copy.",
+      "Native bullets and semantic HTML lists.",
+      "Presenter controls outside the slide canvas."
+    ],
+    "rules": [
+      {
+        "name": "The Quiet Accent Rule",
+        "body": "Use clay for small markers and meaningful context; panels and body copy remain neutral.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "**Do** use clear topic titles and concise supporting bullets.",
+      "**Do** preserve Georgia headings within the equal-panel pattern.",
+      "**Do** preserve semantic lists, native bullets and editable diagrams.",
+      "**Do** keep historical local evidence and proposed launch targets explicitly labeled.",
+      "**Do** scale the fixed slide as a whole and keep controls outside it."
+    ],
+    "donts": [
+      "**Don't** transfer this scoped presentation system into the website.",
+      "**Don't** present synthetic local results as production outcomes.",
+      "**Don't** replace the short bullet hierarchy with the full speaking script."
+    ]
+  }
+}

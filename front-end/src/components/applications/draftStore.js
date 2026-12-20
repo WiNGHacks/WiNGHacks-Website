@@ -25,19 +25,10 @@ export function loadBackup(storage, key, now = Date.now()) {
     return null;
   }
 }
-export function mergeAnswers(base, local, remote) {
-  const answers = { ...remote }, conflicts = [];
-  for (const key of new Set([...Object.keys(base), ...Object.keys(local), ...Object.keys(remote)])) {
-    if (same(local[key], base[key])) continue;
-    if (!same(remote[key], base[key]) && !same(remote[key], local[key])) conflicts.push(key);
-    answers[key] = local[key];
-  }
-  return { answers, conflicts };
-}
 // One backup per mounted editor: another tab can never overwrite this editor's unsent work.
 export class DraftStore {
   constructor(api, doc, prefix, storage, emit) {
-    Object.assign(this, { api, doc, answers: { ...doc.answers }, prefix, storage, emit, conflicts: [], message: '', serverErrors: {}, storageError: '', pending: null, busy: false, disposed: false });
+    Object.assign(this, { api, doc, answers: { ...doc.answers }, prefix, storage, emit, paused: false, message: '', serverErrors: {}, storageError: '', pending: null, busy: false, disposed: false });
     this.key = prefix + Date.now() + '-' + Math.random().toString(36).slice(2);
   }
   get dirty() { return !same(this.answers, this.doc.answers); }
@@ -53,22 +44,32 @@ export class DraftStore {
       this.storageError = '';
     } catch { this.storageError = 'Browser backup is unavailable. Keep this page open until saved, or download your answers.'; }
   }
-  set(key, value) { if (this.locked || this.busy) return; this.answers = { ...this.answers, [key]: value }; this.message = ''; this.serverErrors = { ...this.serverErrors, [key]: undefined }; this.persist(); this.notify(); }
-  acceptRemote(remote, base) {
-    const merged = mergeAnswers(base, this.answers, remote.answers);
-    this.doc = remote; this.answers = merged.answers; this.conflicts = merged.conflicts;
+  set(key, value) { if (this.locked || this.busy || this.paused) return; this.answers = { ...this.answers, [key]: value }; this.message = ''; this.serverErrors = { ...this.serverErrors, [key]: undefined }; this.persist(); this.notify(); }
+  acceptRemote(remote) {
+    this.doc = remote;
+    // Preserve this tab's entire answer set until the applicant chooses a copy.
+    this.paused = !same(this.answers, remote.answers);
+    this.message = ''; this.serverErrors = {};
     this.persist(); this.notify();
   }
-  recover(backup) { this.answers = backup.answers; this.acceptRemote(this.doc, backup.base); }
-  resolve(key, useLocal) {
-    if (!useLocal) this.answers = { ...this.answers, [key]: this.doc.answers[key] };
-    this.conflicts = this.conflicts.filter(k => k !== key); this.persist(); this.notify();
+  recover(backup) {
+    this.answers = backup.answers;
+    this.paused = !same(backup.base, this.doc.answers) && this.dirty;
+    this.persist(); this.notify();
+  }
+  async resolve(useLocal) {
+    if (!this.paused || this.pending || this.busy) return false;
+    if (useLocal && this.locked) return false;
+    if (!useLocal) this.answers = { ...this.doc.answers };
+    this.paused = false; this.message = ''; this.serverErrors = {};
+    this.persist(); this.notify();
+    return useLocal ? this.flush() : true;
   }
   async flush() {
     if (this.pending) { const ok = await this.pending; return ok && this.dirty ? this.flush() : ok; }
-    if (this.locked || this.conflicts.length || this.busy) return !this.dirty && !this.conflicts.length;
+    if (this.locked || this.paused || this.busy) return !this.dirty && !this.paused;
     if (!this.dirty) return true;
-    const base = this.doc.answers, answers = this.answers, revision = this.doc.revision;
+    const answers = this.answers, revision = this.doc.revision;
     this.pending = (async () => {
       try {
         const { data } = await this.api.patch('/applications/me', { revision, answers }, { timeout: 20000 });
@@ -76,8 +77,8 @@ export class DraftStore {
       } catch (e) {
         const remote = e.response?.data?.current;
         if (remote) {
-          this.acceptRemote(remote, base);
-          if (!this.dirty && !this.conflicts.length) { this.message = ''; this.serverErrors = {}; return true; }
+          this.acceptRemote(remote);
+          return !this.paused;
         }
         this.serverErrors = e.response?.data?.errors || {};
         this.message = e.response?.data?.message || 'Save not confirmed. Your answers are backed up in this browser; reconnect or sign in again, then retry.';
@@ -89,7 +90,7 @@ export class DraftStore {
   // Serializes uploads/submission behind every outstanding text save.
   async action(operation) {
     if (this.busy) return null;
-    if (!await this.flush() || this.dirty || this.locked || this.conflicts.length || this.busy) return null;
+    if (!await this.flush() || this.dirty || this.locked || this.paused || this.busy) return null;
     this.busy = true; this.notify();
     try {
       const { data } = await operation(this.doc.revision);
@@ -98,7 +99,7 @@ export class DraftStore {
       else this.persist();
       return data;
     } catch (e) {
-      if (e.response?.data?.current) this.acceptRemote(e.response.data.current, this.doc.answers);
+      if (e.response?.data?.current) this.acceptRemote(e.response.data.current);
       this.message = e.response?.data?.message || 'Request not confirmed. Retry safely; your saved answers are preserved.';
       throw e;
     } finally { this.busy = false; this.notify(); }

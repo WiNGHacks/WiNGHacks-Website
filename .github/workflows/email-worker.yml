@@ -1,7 +1,7 @@
 name: Send queued emails
 
 on:
-  # Triggered every 10 minutes by cron-job.org, or manually from GitHub Actions.
+  # Triggered by cron-job.org, or manually from GitHub Actions.
   workflow_dispatch:
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: "22"
           cache: npm
           cache-dependency-path: back-end/package-lock.json
       - name: Install production dependencies
@@ -37,7 +37,7 @@ jobs:
         env:
           NODE_ENV: production
           EMAIL_WORKER_EXPECTED_DB: hackathon_db
-          EMAIL_WORKER_BATCH_SIZE: '50'
+          EMAIL_WORKER_BATCH_SIZE: "50"
           APPLICATION_SEASON: ${{ vars.APPLICATION_SEASON || '2027' }}
           RSVP_DEADLINE: ${{ vars.RSVP_DEADLINE }}
           RSVP_REMINDER_DATES: ${{ vars.RSVP_REMINDER_DATES }}

@@ -696,7 +696,7 @@
   margin: 0 0 16px;
   padding: 11px 15px;
   background: #fdf2f2;
-  border-left: 3px solid #d32f2f;
+  border: 1px solid #d99a93;
   border-radius: 8px;
   line-height: 1.5;
 }
@@ -959,4 +959,42 @@
   .hacker-application .application-resume-uploaded-actions { flex-wrap: wrap; }
   .hacker-application .application-dropzone { padding: 28px 14px; }
   .hacker-application .application-alert.application-alert-bottom { flex-wrap: wrap; gap: 12px; }
+}
+
+/* Revision conflicts need a clear warning without changing other form alerts. */
+.hacker-application .application-autosave-paused {
+  background: #fff1ef;
+  border: 1px solid #c97f77;
+  color: #702f29;
+  font-family: inherit;
+}
+.hacker-application .application-autosave-paused h2 {
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #922f27;
+  margin: 0 0 10px;
+}
+.hacker-application .application-autosave-paused p {
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 8px 0;
+}
+.hacker-application .application-autosave-paused .application-actions {
+  margin-top: 16px;
+}
+.hacker-application .application-autosave-paused button {
+  font-family: inherit;
+  border-color: #d99a93;
+  color: #702f29;
+  margin: 0;
+}
+.hacker-application .application-save-bottom.is-paused {
+  color: #922f27;
+}
+
+.hacker-application .application-save-bottom.is-paused svg {
+  color: inherit;
 }

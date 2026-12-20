@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1580 1160" role="img" aria-labelledby="title desc">
+<title id="title">WiNGHacks system architecture</title>
+<desc id="desc">Repository-grounded architecture: React browser and Render static site, Express API, MongoDB Atlas, Clerk, GitHub email worker, external scheduler, Google OAuth and Gmail, plus browser integrations.</desc>
+<rect width="1580" height="1160" fill="#f8fafb"/>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b"/></marker></defs>
+<g font-family="Arial,sans-serif"><text x="40" y="34" fill="#102a43" font-size="25" font-weight="700">WiNGHacks · system architecture</text><text x="40" y="55" fill="#526778" font-size="13">Source snapshot 1e39e6b · December 17, 2026 · As implemented; hosting documented, live settings unverified</text>
+<path d="M440 190 H320" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="380" y="170" text-anchor="middle" fill="#526778" font-size="12">HTML / JS / assets</text>
+<path d="M180 125 V80 H1000 V125" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="590" y="65" text-anchor="middle" fill="#526778" font-size="12">HTTPS · Bearer JWT / JSON / PDF</text>
+<path d="M1140 200 H1240" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="1190" y="178" text-anchor="middle" fill="#526778" font-size="12">read / write</text>
+<path d="M180 285 V435" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="245" y="365" text-anchor="middle" fill="#526778" font-size="12">text backups</text>
+<path d="M285 285 V335 H590 V435" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="440" y="320" text-anchor="middle" fill="#526778" font-size="12">hosted auth / token</text>
+<path d="M920 285 V375 H700 V435" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="810" y="360" text-anchor="middle" fill="#526778" font-size="12">identity lookup</text>
+<path d="M740 775 H860" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)" stroke-dasharray="6 5"/>
+<text x="800" y="755" text-anchor="middle" fill="#526778" font-size="12">dispatch</text>
+<path d="M1060 690 V390 H1390 V355" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="1250" y="409" text-anchor="middle" fill="#526778" font-size="12">claim jobs / check state / persist result</text>
+<path d="M1140 775 H1240" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="1190" y="755" text-anchor="middle" fill="#526778" font-size="12">send MIME</text>
+<path d="M1140 715 H1185 V510 H1240" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="1195" y="620" text-anchor="middle" fill="#526778" font-size="12">refresh token</text>
+<path d="M40 230 H15 V1010 H40" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<g><rect x="40" y="125" width="280" height="160" rx="8" fill="white" stroke="#cbd5df"/><text x="58" y="151" fill="#526778" font-size="10" letter-spacing="1">BROWSER</text><text x="58" y="179" fill="#102a43" font-size="17" font-weight="700">Visitor / applicant / organizer</text>
+<text x="58" y="208" fill="#344e63" font-size="13">Public pages + hacker portal</text>
+<text x="58" y="232" fill="#344e63" font-size="13">React Router · Axios API client</text>
+<text x="58" y="256" fill="#344e63" font-size="13">JWT stays on configured API origin</text>
+</g>
+<g><rect x="440" y="125" width="300" height="160" rx="8" fill="white" stroke="#cbd5df"/><text x="458" y="151" fill="#526778" font-size="10" letter-spacing="1">RENDER · DOCUMENTED</text><text x="458" y="179" fill="#102a43" font-size="17" font-weight="700">React / Vite static site</text>
+<text x="458" y="208" fill="#344e63" font-size="13">winghacks.com</text>
+<text x="458" y="232" fill="#344e63" font-size="13">front-end/build · SPA rewrite</text>
+<text x="458" y="256" fill="#344e63" font-size="13">Bundled assets + local city JSON</text>
+</g>
+<g><rect x="860" y="125" width="280" height="160" rx="8" fill="white" stroke="#cbd5df"/><text x="878" y="151" fill="#526778" font-size="10" letter-spacing="1">RENDER · DOCUMENTED</text><text x="878" y="179" fill="#102a43" font-size="17" font-weight="700">Node 22 / Express API</text>
+<text x="878" y="208" fill="#344e63" font-size="13">winghacks-backend.onrender.com</text>
+<text x="878" y="232" fill="#344e63" font-size="13">/users · /applications · /rsvp</text>
+<text x="878" y="256" fill="#344e63" font-size="13">/email-jobs · /health</text>
+</g>
+<g><rect x="1240" y="125" width="300" height="230" rx="8" fill="white" stroke="#cbd5df"/><text x="1258" y="151" fill="#526778" font-size="10" letter-spacing="1">PERSISTENCE</text><text x="1258" y="179" fill="#102a43" font-size="17" font-weight="700">MongoDB Atlas</text>
+<text x="1258" y="208" fill="#344e63" font-size="13">hackathon_db · production</text>
+<text x="1258" y="232" fill="#344e63" font-size="13">users · profile / admin / status</text>
+<text x="1258" y="256" fill="#344e63" font-size="13">applications · answers / PDF / audit</text>
+<text x="1258" y="280" fill="#344e63" font-size="13">rsvp · attendance details</text>
+<text x="1258" y="304" fill="#344e63" font-size="13">email_jobs · durable queue</text>
+</g>
+<g><rect x="40" y="435" width="280" height="155" rx="8" fill="white" stroke="#cbd5df"/><text x="58" y="461" fill="#526778" font-size="10" letter-spacing="1">BROWSER LOCALSTORAGE</text><text x="58" y="489" fill="#102a43" font-size="17" font-weight="700">Draft recovery</text>
+<text x="58" y="518" fill="#344e63" font-size="13">Scoped by user / season / editor</text>
+<text x="58" y="542" fill="#344e63" font-size="13">24-hour expiry · text only</text>
+<text x="58" y="566" fill="#344e63" font-size="13">800 ms autosave · revision checks</text>
+</g>
+<g><rect x="440" y="435" width="300" height="155" rx="8" fill="white" stroke="#cbd5df"/><text x="458" y="461" fill="#526778" font-size="10" letter-spacing="1">AUTHENTICATION</text><text x="458" y="489" fill="#102a43" font-size="17" font-weight="700">Clerk hosted identity</text>
+<text x="458" y="518" fill="#344e63" font-size="13">Sign-in · verification · sessions</text>
+<text x="458" y="542" fill="#344e63" font-size="13">API identity cache · 30 seconds</text>
+<text x="458" y="566" fill="#344e63" font-size="13">Clerk sends account/security mail</text>
+</g>
+<g><rect x="1240" y="435" width="300" height="145" rx="8" fill="white" stroke="#cbd5df"/><text x="1258" y="461" fill="#526778" font-size="10" letter-spacing="1">SERVER / WORKER ONLY</text><text x="1258" y="489" fill="#102a43" font-size="17" font-weight="700">Google OAuth 2.0</text>
+<text x="1258" y="518" fill="#344e63" font-size="13">oauth2.googleapis.com/token</text>
+<text x="1258" y="542" fill="#344e63" font-size="13">Refresh token → access token</text>
+<text x="1258" y="566" fill="#344e63" font-size="13">gmail.send scope</text>
+</g>
+<g><rect x="440" y="690" width="300" height="170" rx="8" fill="white" stroke="#cbd5df"/><text x="458" y="716" fill="#526778" font-size="10" letter-spacing="1">CRON-JOB.ORG · DOCUMENTED</text><text x="458" y="744" fill="#102a43" font-size="17" font-weight="700">External scheduler</text>
+<text x="458" y="773" fill="#344e63" font-size="13">10-minute GitHub dispatch</text>
+<text x="458" y="797" fill="#344e63" font-size="13">Manual dispatch also supported</text>
+<text x="458" y="821" fill="#344e63" font-size="13">External job config not inspected</text>
+</g>
+<g><rect x="860" y="690" width="280" height="170" rx="8" fill="white" stroke="#cbd5df"/><text x="878" y="716" fill="#526778" font-size="10" letter-spacing="1">GITHUB ACTIONS · MAIN</text><text x="878" y="744" fill="#102a43" font-size="17" font-weight="700">Email queue worker</text>
+<text x="878" y="773" fill="#344e63" font-size="13">production-email environment</text>
+<text x="878" y="797" fill="#344e63" font-size="13">npm run email:work · batch 50</text>
+<text x="878" y="821" fill="#344e63" font-size="13">Reminders · claims · retry/reconcile</text>
+</g>
+<g><rect x="1240" y="690" width="300" height="170" rx="8" fill="white" stroke="#cbd5df"/><text x="1258" y="716" fill="#526778" font-size="10" letter-spacing="1">APPLICATION NOTIFICATIONS</text><text x="1258" y="744" fill="#102a43" font-size="17" font-weight="700">Gmail REST → recipient</text>
+<text x="1258" y="773" fill="#344e63" font-size="13">Application / decision / RSVP mail</text>
+<text x="1258" y="797" fill="#344e63" font-size="13">Nodemailer builds MIME; HTTPS sends</text>
+<text x="1258" y="821" fill="#344e63" font-size="13">Accepted ≠ confirmed inbox delivery</text>
+</g>
+<g><rect x="40" y="945" width="700" height="145" rx="8" fill="white" stroke="#cbd5df"/><text x="58" y="971" fill="#526778" font-size="10" letter-spacing="1">ACTIVE EMBEDS / ASSETS / NAVIGATION</text><text x="58" y="999" fill="#102a43" font-size="17" font-weight="700">Browser-connected external services</text>
+<text x="58" y="1028" fill="#344e63" font-size="13">Google Forms · /attendance     Google Maps · portal venue</text>
+<text x="58" y="1052" fill="#344e63" font-size="13">MLH S3 badge + policy links · Instagram · LinkedIn · venue links</text>
+<text x="58" y="1076" fill="#344e63" font-size="13">Optional external application CTA; no Mongo sync is implemented</text>
+</g>
+<g><rect x="860" y="945" width="680" height="145" rx="8" fill="white" stroke="#cbd5df"/><text x="878" y="971" fill="#526778" font-size="10" letter-spacing="1">NOT ACTIVE CORE DEPENDENCIES</text><text x="878" y="999" fill="#102a43" font-size="17" font-weight="700">Dormant / optional paths</text>
+<text x="878" y="1028" fill="#344e63" font-size="13">Leaderboard.js → Google Apps Script endpoint (not mounted)</text>
+<text x="878" y="1052" fill="#344e63" font-size="13">Native GitHub cron → heartbeat only; no email sends</text>
+<text x="878" y="1076" fill="#344e63" font-size="13">Admin run-due → Gmail only when API host has provider secrets</text>
+</g>
+<text x="40" y="1130" fill="#526778" font-size="12">Solid: implemented connection. Dashed: external configuration. See ARCHITECTURE.md for routes, data relationships, sequences and evidence.</text></g></svg>

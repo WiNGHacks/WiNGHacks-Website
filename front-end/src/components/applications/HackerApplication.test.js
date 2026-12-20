@@ -1,6 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { act } from 'react-dom/test-utils';
+import { act, Simulate } from 'react-dom/test-utils';
 import HackerApplication from './HackerApplication';
 import { useSession } from '../auth/SessionProvider';
 
@@ -47,4 +47,25 @@ test('check again reveals the saved draft after applications reopen', async () =
   expect(container.textContent).not.toContain('Applications are currently closed');
   expect(container.querySelector('input').value).toBe('Preserved');
   expect(api.post).not.toHaveBeenCalled();
+});
+
+test('a stale revision shows two choices and periodic autosave stays paused', async () => {
+  jest.useFakeTimers();
+  try {
+    const doc = { state: 'draft', answers: { firstName: 'Original' }, revision: 0 };
+    configure(true, doc);
+    api.patch.mockRejectedValue({ response: { status: 409, data: { current: { ...doc, revision: 1, answers: { firstName: 'Saved elsewhere' } } } } });
+    await act(async () => root.render(<HackerApplication />));
+    act(() => Simulate.change(container.querySelector('input'), { target: { value: 'My edit' } }));
+    await act(async () => jest.advanceTimersByTime(800));
+    expect(container.textContent).toContain('Autosaving paused');
+    expect(container.querySelector('input').disabled).toBe(true);
+    await act(async () => jest.advanceTimersByTime(15000));
+    expect(api.patch).toHaveBeenCalledTimes(1);
+    const load = [...container.querySelectorAll('button')].find(button => button.textContent === 'Load saved answers');
+    await act(async () => load.click());
+    expect(container.querySelector('input').value).toBe('Saved elsewhere');
+    expect(container.querySelector('input').disabled).toBe(false);
+    expect(container.textContent).not.toContain('Autosaving paused');
+  } finally { jest.useRealTimers(); }
 });

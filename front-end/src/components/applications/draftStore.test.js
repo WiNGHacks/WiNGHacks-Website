@@ -1,10 +1,6 @@
-import { BACKUP_TTL_MS, DraftStore, backups, clearUserBackups, mergeAnswers } from './draftStore';
+import { BACKUP_TTL_MS, DraftStore, backups, clearUserBackups } from './draftStore';
 const doc = { answers:{firstName:'A',school:'UF'}, revision:0,state:'draft' };
 function setup(api, storage = { setItem:jest.fn(),removeItem:jest.fn() }) { return new DraftStore(api,doc,'test:',storage,jest.fn()); }
-test('merges non-overlapping edits and identifies overlapping edits',()=> {
-  expect(mergeAnswers(doc.answers,{...doc.answers,firstName:'B'},{...doc.answers,school:'Other'})).toEqual({answers:{firstName:'B',school:'Other'},conflicts:[]});
-  expect(mergeAnswers(doc.answers,{firstName:'B'},{firstName:'C'}).conflicts).toContain('firstName');
-});
 test('typing during save preserves newer changes and serializes subsequent saves',async()=> {
   let resolve; const api={patch:jest.fn().mockImplementationOnce(()=>new Promise(r=>{resolve=r;})).mockResolvedValueOnce({data:{...doc,revision:2,answers:{...doc.answers,firstName:'C'}}})};
   const store=setup(api); store.set('firstName','B'); const first=store.flush(); store.set('firstName','C');
@@ -15,9 +11,39 @@ test('offline failure preserves local backup and retry can save',async()=> {
   const api={patch:jest.fn().mockRejectedValueOnce(Error('offline')).mockResolvedValueOnce({data:{...doc,revision:1,answers:{...doc.answers,firstName:'B'}}})};
   const store=setup(api);store.set('firstName','B'); expect(await store.flush()).toBe(false);expect(store.dirty).toBe(true);expect(store.storage.setItem).toHaveBeenCalled();expect(await store.flush()).toBe(true);
 });
-test('conflicts cannot silently overwrite remote values',async()=> {
-  const api={patch:jest.fn().mockRejectedValue({response:{data:{current:{...doc,revision:1,answers:{...doc.answers,firstName:'C'}},message:'Conflict'}}})};
-  const store=setup(api);store.set('firstName','B');await store.flush();expect(store.conflicts).toEqual(['firstName']);await store.flush();expect(api.patch).toHaveBeenCalledTimes(1);store.resolve('firstName',false);expect(store.answers.firstName).toBe('C');expect(store.dirty).toBe(false);
+test('stale saves pause waiting and future flush calls until saved answers are loaded',async()=> {
+  const remote={...doc,revision:1,answers:{...doc.answers,school:'Other'}};
+  let reject;
+  const api={patch:jest.fn(()=>new Promise((_,r)=>{reject=r;}))};
+  const store=setup(api);store.set('firstName','B');
+  const first=store.flush(), periodic=store.flush();
+  reject({response:{status:409,data:{current:remote}}});
+  expect(await first).toBe(false);expect(await periodic).toBe(false);
+  expect(store.paused).toBe(true);expect(store.answers).toEqual({...doc.answers,firstName:'B'});
+  store.set('firstName','Ignored');await store.flush();await store.flush();
+  const operation=jest.fn();await store.action(operation);
+  expect(operation).not.toHaveBeenCalled();expect(api.patch).toHaveBeenCalledTimes(1);
+  await store.resolve(false);
+  expect(store.answers).toEqual(remote.answers);expect(store.paused).toBe(false);expect(store.dirty).toBe(false);
+  expect(api.patch).toHaveBeenCalledTimes(1);
+});
+test('keeping this tab saves all its answers using the latest revision',async()=> {
+  const remote={...doc,revision:1,answers:{...doc.answers,school:'Other'}},local={...doc.answers,firstName:'B'};
+  const api={patch:jest.fn().mockRejectedValueOnce({response:{data:{current:remote}}}).mockResolvedValueOnce({data:{...doc,revision:2,answers:local}})};
+  const store=setup(api);store.set('firstName','B');await store.flush();
+  expect(await store.resolve(true)).toBe(true);
+  expect(api.patch.mock.calls[1][1]).toEqual({revision:1,answers:local});expect(store.doc.revision).toBe(2);
+});
+test('another remote update pauses again instead of forcing an overwrite',async()=> {
+  const api={patch:jest.fn().mockRejectedValueOnce({response:{data:{current:{...doc,revision:1}}}}).mockRejectedValueOnce({response:{data:{current:{...doc,revision:2}}}})};
+  const store=setup(api);store.set('firstName','B');await store.flush();await store.resolve(true);
+  expect(store.paused).toBe(true);expect(store.doc.revision).toBe(2);expect(store.answers.firstName).toBe('B');
+});
+test('keeping this tab cannot overwrite a submitted application',async()=> {
+  const api={patch:jest.fn().mockRejectedValue({response:{data:{current:{...doc,revision:1,state:'submitted'}}}})};
+  const store=setup(api);store.set('firstName','B');await store.flush();
+  expect(await store.resolve(true)).toBe(false);expect(store.paused).toBe(true);expect(api.patch).toHaveBeenCalledTimes(1);
+  await store.resolve(false);expect(store.paused).toBe(false);
 });
 test('submission and resume operations cannot run while dirty save fails',async()=> {
   const store=setup({patch:jest.fn().mockRejectedValue(Error('offline'))});store.set('firstName','B');const action=jest.fn();await store.action(action);expect(action).not.toHaveBeenCalled();
