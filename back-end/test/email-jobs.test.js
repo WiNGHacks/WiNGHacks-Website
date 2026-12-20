@@ -105,8 +105,8 @@ test('templates include accessible text and escape user-provided HTML', () => {
   const message = renderEmail('decision_accepted', { firstName: '<script>alert(1)</script>', portalUrl: 'https://winghacks.com/portal' });
   assert.match(message.text, /Hacker portal/); assert.match(message.html, /&lt;script&gt;/); assert.ok(!message.html.includes('<script>'));
 });
-test('production emails do not disclose decisions; local messages retain distinct labels', () => {
-  for (const kind of ['decision_accepted', 'decision_waitlisted', 'decision_rejected']) {
+test('waitlist notifications stay generic; local messages retain distinct labels', () => {
+  for (const kind of ['decision_waitlisted']) {
     const message = renderEmail(kind);
     assert.equal(message.subject, 'Your WiNGHacks application update');
     assert.ok(!/accepted|waitlist|rejected/i.test(message.text));

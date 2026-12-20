@@ -44,35 +44,37 @@ Dry-run one job without sending email:
 
 ```sh
 cd back-end
-npm run email:test -- --count=1
+npm run email:test -- --template=1
 ```
 
-Dry-run four templates:
+Dry-run all seven templates:
 
 ```sh
-npm run email:test -- --count=4
+npm run email:test -- --template=all
 ```
 
 Send one real message to an inbox you control:
 
 ```sh
-npm run email:test -- --count=1 --send --to=YOUR_EMAIL
+npm run email:test -- --template=1 --send --to=YOUR_EMAIL
 ```
 
-After confirming it arrived, send four template variations:
+After confirming it arrived, send all seven template variations:
 
 ```sh
-npm run email:test -- --count=4 --send --to=YOUR_EMAIL
+npm run email:test -- --template=all --send --to=YOUR_EMAIL
 ```
 
-Real manual tests are restricted to the verified `hackathon_dev` database and at most five messages per command. Omit `--send` for safe dry runs. Each run generates new idempotency keys unless `--run=NAME` is supplied.
+Template numbers: 1 application received, 2 acceptance, 3 waitlist, 4 rejection, 5 RSVP confirmation, 6 RSVP reminder, 7 RSVP decline. Use `--template=N` for one or `--template=all` for all seven. `--help` displays the menu without connecting to MongoDB. RSVP decline is testable here but is not automatically queued by the portal.
+
+Real manual tests are restricted to the verified `hackathon_dev` database and at most seven messages per command (one of each notification type with `--template=all`). Omit `--send` for safe dry runs. Each run generates new idempotency keys unless `--run=NAME` is supplied.
 The manual runner processes only the job IDs belonging to that run; unrelated development jobs are left untouched. Dry-run jobs have provider IDs prefixed `dry-run-` and do not represent Gmail acceptance.
 
 ## Production worker
 
 Application submission now queues its received email in the same transaction as the application and profile updates. Repeating the same submission does not create another email; submitting again after reopening creates a new confirmation. Gmail delivery runs separately, so a Gmail outage does not prevent submission.
 
-Confirming attendance saves the RSVP details and queues `rsvp_confirmed` in one transaction. Declining saves the response and removes attendance details without queuing email. Each user/season/response has a stable key, so repeating the response does not send duplicate confirmations. Application receipts, RSVP reminders, and attendance confirmations have their own wording. Decision emails keep identical generic wording for every outcome so the result is revealed only in the portal. Development subjects also identify the template. The scheduler processes due confirmations without an additional manual action.
+Confirming attendance saves the RSVP details and queues `rsvp_confirmed` in one transaction. Declining saves the response and removes attendance details without queuing email. Each user/season/response has a stable key, so repeating the response does not send duplicate confirmations. Application receipts, RSVP reminders, and attendance confirmations have their own wording. Acceptance emails announce admission, embed the approved paper-airplane banner, and show the RSVP deadline from `RSVP_DEADLINE` in Eastern time. Rejection emails explain the outcome and link to MLH 2027 events; waitlist emails retain generic wording directing applicants to the portal. All notification templates embed the approved banner. The acceptance Discord invite comes from the supplied previous acceptance email and should be checked before release. Development subjects also identify the template. The scheduler processes due confirmations without an additional manual action.
 
 **Review & Decision** has one editable release-time field, initially February 1, 2027 at 1:00 PM EST (`2027-02-01T18:00:00Z`). **Submit decision** saves the decision and queues its email in one transaction using that field. Inputs display the organizer's local time and store UTC. The reviewer interface does not expose queue management. Pending submitted applications are labeled Todo; completed decisions are labeled Reviewed. Decisions appear in the portal immediately, even when their emails are scheduled later. A decision email is cancelled at processing time if the application revision, submitted state, or decision has since changed.
 
