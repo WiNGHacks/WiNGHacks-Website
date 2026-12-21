@@ -902,3 +902,8 @@ html { scroll-behavior: smooth; }
 @media (max-width: 640px) {
   .sponsor-section + .team-section { margin-top: -32px; }
 }
+
+.team-section,
+.community-section {
+  border-radius: 0;
+}
