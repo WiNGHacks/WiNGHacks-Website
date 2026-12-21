@@ -813,7 +813,7 @@ html { scroll-behavior: smooth; }
   .about-facts > div { justify-content: center; }
   .gator-button { margin-inline: auto; }
   .meadow-site .gator-greeting { margin-inline: auto; }
-  .meadow-faqs summary { justify-content: center; }
+  .meadow-faqs summary { justify-content: space-between; }
   .schedule-day .journey-stop { grid-template-columns: max-content minmax(0, 1fr); text-align: left; }
   .meadow-header nav a { text-align: center; }
 }
@@ -907,3 +907,6 @@ html { scroll-behavior: smooth; }
 .community-section {
   border-radius: 0;
 }
+
+.meadow-faqs { text-align: left; }
+.meadow-faqs summary span { margin-left: auto; }
