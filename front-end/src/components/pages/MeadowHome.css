@@ -157,7 +157,7 @@ html { scroll-behavior: smooth; }
   align-items: center;
   gap: 9px;
   margin-bottom: 22px;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -207,7 +207,7 @@ html { scroll-behavior: smooth; }
   min-width: 0;
   justify-self: end;
   margin: 0;
-  aspect-ratio: 1450 / 1085;
+  aspect-ratio: 1448 / 1086;
   isolation: isolate;
   pointer-events: none;
 }
@@ -215,12 +215,12 @@ html { scroll-behavior: smooth; }
    The video extends slightly beneath the painted edge to avoid visible seams. */
 .hero-window-opening {
   position: absolute;
-  left: 20.5%;
-  top: 11.7%;
-  width: 59%;
-  height: 67.5%;
+  left: 9%;
+  top: 4%;
+  width: 82%;
+  height: 86.5%;
   overflow: hidden;
-  border-radius: 50% 50% 2% 2% / 27% 27% 2% 2%;
+  border-radius: 50% 50% 2% 2% / 19% 19% 2% 2%;
   background: #cee0d6 url("../pictures/meadow/airplane-poster.webp") 58% center/cover;
 }
 .hero-window-frame {
@@ -272,7 +272,7 @@ html { scroll-behavior: smooth; }
 .about-section { display: grid; grid-template-columns: 0.9fr 1.1fr; align-items: center; gap: 60px; }
 .about-art { position: relative; display: grid; place-items: center; isolation: isolate; }
 .about-art::before { content: ""; position: absolute; z-index: -1; width: 100%; height: 77%; border-radius: 48% 52% 40% 60%; background: #e9e4bf; transform: rotate(-8deg); }
-.about-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 32px; }
+.about-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 32px; }
 .about-facts > div { min-width: 0; padding: 18px 14px; border-radius: 24px; background: #e7eccc; }
 .about-facts > div:nth-child(2) { background: #eedce6; }
 .about-facts > div:nth-child(3) { background: #f3dfc2; }
@@ -287,23 +287,6 @@ html { scroll-behavior: smooth; }
   background: linear-gradient(#f5f5cf55, #f5f5cf22), url("../pictures/meadow/landscape.webp") center bottom / cover no-repeat;
 }
 .experience-section .meadow-section { position: relative; padding-bottom: 190px; }
-.track-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
-.track-card {
-  min-width: 0;
-  padding: 26px;
-  border-radius: 36px;
-  background: var(--surface);
-  transition: transform 200ms ease;
-}
-.track-card:nth-child(2) { background: #f4d0c5; border-radius: 36px 72px 36px 36px; }
-.track-card:nth-child(3) { background: #e0d4ef; }
-.track-card:nth-child(4) { background: #f3e1ad; border-radius: 36px 36px 72px 36px; }
-.track-card:hover { transform: translateY(-7px); }
-.track-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 38px; }
-.track-number { font: italic 400 20px MeadowItalic, MeadowSans, sans-serif; }
-.track-symbol { display: grid; place-items: center; width: 57px; height: 57px; border-radius: 50%; background: #fffbed80; font-size: 33px; line-height: 1; }
-.track-card h3 { margin-bottom: 14px; font-size: 25px; }
-.track-card p { font-size: 16px; line-height: 1.55; }
 
 .schedule-section { display: grid; grid-template-columns: 1fr 1fr; gap: 78px; align-items: center; }
 .schedule-section .small-note { margin-top: 20px; max-width: 44ch; }
@@ -313,18 +296,22 @@ html { scroll-behavior: smooth; }
 .day-tabs button[aria-selected="true"] { color: var(--surface); background: var(--ink); }
 .day-tabs button:hover:not([aria-selected="true"]) { background: #fffbedaa; }
 #day-panel { min-height: 248px; }
-.journey-stop { display: grid; grid-template-columns: 36px 1fr; gap: 16px; padding: 17px 0; }
+.journey-stop { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 14px; padding: 17px 0; }
 .journey-stop + .journey-stop { border-top: 1px solid var(--line); }
-.journey-stop > span { padding-top: 3px; font: italic 400 22px MeadowItalic, MeadowSans, sans-serif; }
-.journey-stop h3 { margin-bottom: 8px; font-size: 24px; }
-.journey-stop p { font-size: 16px; line-height: 1.55; }
-.schedule-footnote { display: block; padding-top: 22px; font: italic 400 19px/1.4 MeadowItalic, MeadowSans, sans-serif; }
+.journey-stop > span { font: 600 13px/1.4 MeadowSans, sans-serif; color: #496044; }
 
 .community-section { width: min(1600px, 100%); padding-top: 25px; }
 .memory-board { position: relative; aspect-ratio: 1.8; }
-.memory-board-art { position: absolute; inset: 0; }
-.memory-board-art, .memory-board-art img { display: block; width: 100%; height: 100%; }
-.memory-grid { position: absolute; inset: 30% 12% 15%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 22px; }
+.community-heading .meadow-button { background: #435c43; box-shadow: 0 5px 16px #45533b19; }
+.community-heading .meadow-button:hover { background: #344a35; }
+.community-heading { text-align: center; margin-bottom: 24px; }
+.memory-board-art {
+  position: absolute;
+  inset: 0;
+  background: url("../pictures/meadow/community-bulletin-watercolor.webp") center / 100% 100% no-repeat;
+}
+
+.memory-grid { position: absolute; inset: 30% 16% 15%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 22px; }
 .meadow-site .memory-grid figure { position: relative; min-width: 0; padding: 0; border: 0; border-radius: 0; overflow: visible; background: transparent; transform: rotate(-2deg); }
 .meadow-site .memory-grid figure:nth-child(2) { transform: rotate(2deg); }
 .meadow-site .memory-grid figure:nth-child(3) { transform: rotate(-1deg); }
@@ -417,8 +404,6 @@ html { scroll-behavior: smooth; }
   .hero-film { grid-column: 1; grid-row: 2; width: 100vw; max-width: 100vw; justify-self: center; margin: 0; }
   .meadow-section { padding: 85px 36px; }
   .about-section, .schedule-section, .faq-layout { gap: 40px; }
-  .track-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .track-top { margin-bottom: 24px; }
   .community-section { padding-top: 25px; }
 }
 
@@ -451,7 +436,8 @@ html { scroll-behavior: smooth; }
   .schedule-section, .faq-layout { grid-template-columns: 1fr; gap: 30px; }
   .schedule-card { padding: 25px; }
   .memory-grid { gap: 15px; }
-  .meadow-site .memory-grid figcaption { padding: 8px; font-size: 13px; }
+  .memory-grid figcaption span { display: none; }
+  .meadow-site .memory-grid figcaption { padding: 6px; margin-top: 8px; font-size: 13px; }
   .sponsor-callout { padding: 30px; }
 }
 
@@ -462,7 +448,7 @@ html { scroll-behavior: smooth; }
   .meadow-section { padding: 72px 24px; }
   .meadow-hero { grid-template-columns: 1fr; min-height: auto; padding: 132px 26px 88px; gap: 42px; }
   .hero-event { grid-column: 1; grid-row: 1; }
-  .meadow-site .hero-school { margin-bottom: 18px; font-size: 11px; }
+  .meadow-site .hero-school { margin-bottom: 18px; font-size: 13px; }
   .meadow-site h1.hero-title { font-size: clamp(46px, 12vw, 75px); }
   .meadow-site .hero-intro { margin-top: 25px; font-size: clamp(27px, 6.5vw, 37px); }
   .meadow-site .hero-description { margin-top: 22px; max-width: 39ch; font-size: 16px; }
@@ -475,33 +461,27 @@ html { scroll-behavior: smooth; }
   .about-section { grid-template-columns: 1fr; gap: 35px; padding-top: 36px; }
   .about-art { max-width: 340px; width: 100%; margin: 0 auto; }
   .about-section > div:last-child { min-width: 0; }
-  .about-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .about-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .about-facts > div { display: block; padding: 17px 12px; border-radius: 22px; }
   .about-facts strong { font-size: 14px; }
   .about-facts span { margin-top: 7px; font-size: 11px; }
   .experience-section, .team-section, .faq-section { border-radius: 40px 40px 0 0; }
   .section-heading { margin-bottom: 30px; }
-  .track-grid { grid-template-columns: 1fr; gap: 14px; }
-  .track-card { padding: 22px 18px; border-radius: 28px; }
-  .track-card:nth-child(2) { border-radius: 28px 52px 28px 28px; }
-  .track-card:nth-child(4) { border-radius: 28px 28px 52px 28px; }
-  .track-symbol { width: 44px; height: 44px; font-size: 27px; }
-  .track-number { font-size: 17px; }
-  .track-card h3 { font-size: 23px; }
-  .track-card p { font-size: 15px; }
   .experience-section .meadow-section { padding-bottom: 150px; }
   .schedule-section, .faq-layout { grid-template-columns: 1fr; gap: 36px; }
   .schedule-card { padding: 28px; border-radius: 36px 36px 64px 36px; }
   #day-panel { min-height: 255px; }
-  .journey-stop h3 { font-size: 23px; }
-  .journey-stop p { font-size: 16px; }
   .community-section { padding-top: 10px; }
-  .memory-board { width: calc(100% + 28px); margin-inline: -14px; aspect-ratio: 0.43; }
-  .memory-grid { inset: 15% 18% 9%; grid-template-columns: 1fr; grid-template-rows: repeat(3, minmax(0, 1fr)); align-items: center; gap: 12px; padding: 0; }
+  .memory-board { width: calc(100% + 28px); margin-inline: -14px; aspect-ratio: 1; }
+  .community-heading .meadow-button { padding-inline: 15px; font-size: 14px; }
+  .memory-board-art {
+    background: none;
+    border-image: url("../pictures/meadow/community-bulletin-watercolor.webp") 26% 16% 23% fill / 16% 16% 14% stretch round;
+  }
+  .memory-grid { inset: 20% 17% 13%; grid-template-columns: 1fr; align-items: center; gap: 12px; padding: 0; }
   .memory-grid img { aspect-ratio: 3 / 2; border-width: 4px; }
   .meadow-site .memory-grid figure:nth-child(2) { transform: rotate(2deg); }
-  .meadow-site .memory-grid figcaption { margin-top: 10px; padding: 10px 4px; font-size: clamp(10px, 2.65vw, 16px); white-space: nowrap; }
-  .memory-grid figcaption span { display: none; }
+  .meadow-site .memory-grid figcaption { margin-top: 10px; padding: 10px 4px; font-size: clamp(12px, 3.4vw, 16px); text-wrap: balance; }
   .garden-filters { flex-wrap: nowrap; justify-content: flex-start; padding: 5px 4px 13px; margin: 26px -4px 20px; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; scrollbar-color: #839664 #fffbed99; }
   .garden-filters button { flex: 0 0 auto; min-height: 44px; }
   .flower-field { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; padding-top: 8px; }
@@ -535,9 +515,6 @@ html { scroll-behavior: smooth; }
   .hero-actions { grid-template-columns: 1fr; }
   .hero-details { gap: 15px; }
   .hero-detail:last-child { flex-basis: 100%; }
-  .track-grid { grid-template-columns: 1fr; }
-  .track-card { padding: 25px; }
-  .track-top { margin-bottom: 18px; }
   .about-facts { grid-template-columns: 1fr; }
   .about-facts > div { display: flex; gap: 12px; align-items: center; }
   .about-facts span { margin-top: 0; }
@@ -656,4 +633,146 @@ html { scroll-behavior: smooth; }
   .playful-meadow .about-bloom .about-bloom-message {
     transition: none;
   }
+}
+
+@property --orbit-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.track-carousel { text-align: center; }
+.track-carousel h2 { margin-bottom: 6px; }
+.track-carousel header p { font-size: clamp(22px, 2vw, 30px); }
+.track-stage {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  gap: 5%;
+  margin-top: 36px;
+}
+.track-orbit { position: relative; aspect-ratio: 1.42; }
+.track-orbit::before {
+  content: "";
+  position: absolute;
+  inset: 21% 15%;
+  border: 2px dashed #52744473;
+  border-radius: 50%;
+}
+.track-orbit button {
+  --depth: cos(var(--orbit-angle));
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+  z-index: calc(3 + 2 * var(--depth));
+  transform: translate(calc(-50% - 87% * sin(var(--orbit-angle))), calc(-50% + 46% * var(--depth))) scale(calc(.79 + .29 * var(--depth)));
+  transition: --orbit-angle 750ms ease-in-out;
+}
+.track-orbit img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 6px #53442126);
+  transition: transform 220ms, opacity 300ms;
+}
+.track-orbit button[aria-pressed="false"] img { opacity: .78; }
+.track-orbit button:is(:hover,:focus-visible) img { transform: translateY(-5%) scale(1.05); opacity: 1; }
+.track-details {
+  position: relative;
+  padding: 56px 42px 44px;
+  background: #fffbed;
+  border: 2px solid #9aaa74;
+  border-radius: 38px;
+  box-shadow: 0 7px 0 #94aa70, 0 18px 30px #45512526;
+}
+.track-vine { overflow: visible; position: absolute; width: 46%; left: -5%; top: -10%; pointer-events: none; }
+.track-vine.bottom { left: auto; top: auto; bottom: -11%; right: -5%; transform: rotate(180deg); }
+.track-details h3 { font-size: clamp(32px, 3vw, 46px); margin-bottom: 14px; }
+.track-details p { min-height: 4.95em; text-wrap: balance; }
+.track-controls { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 16px; }
+.track-controls span { font-variant-numeric: tabular-nums; }
+.track-controls button {
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: #fffbed;
+  border: none;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font-size: 24px;
+}
+.track-controls button:hover { background: #48684c; color: white; }
+@media (max-width: 850px) {
+  .track-stage { grid-template-columns: 1fr; gap: 46px; margin: 16px auto 0; max-width: 480px; }
+  .track-details { padding: 46px 24px 40px; }
+  .track-details p { font-size: 16px; }
+  .track-controls { gap: 8px; }
+  .track-vine { top: -7%; }
+  .track-vine.bottom { top: auto; bottom: -8%; }
+}
+.motion-paused .track-orbit button, .motion-paused .track-orbit img { transition: none; }
+.meadow-site .track-mascot {
+  min-height: 0;
+  margin-bottom: 10px;
+  color: #59744a;
+  font-size: 14px;
+  letter-spacing: .03em;
+}
+
+.schedule-section { display: block; }
+.schedule-heading { text-align: center; margin-bottom: 42px; }
+.schedule-heading h2 { margin-bottom: 12px; }
+.meadow-site .schedule-heading p { font-size: clamp(24px, 3vw, 36px); text-wrap: balance; }
+.schedule-card { padding: 30px; border-radius: 44px; background: #e3d9ee70; }
+.schedule-days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.schedule-day { padding: 28px 22px; border: 1px solid #798c6340; border-radius: 28px; background: #fffbed; }
+.schedule-day:nth-child(2) { background: #edf1d8; }
+.schedule-day:nth-child(3) { background: #f9e4d7; }
+.schedule-day > h3 { margin-bottom: 18px; }
+.schedule-day > h3 span { display: block; margin-top: 9px; font: 500 13px/1.5 MeadowSans, sans-serif; letter-spacing: 0; }
+.schedule-day h4 { margin: 0; font-size: 16px; line-height: 1.35; }
+.schedule-card .day-tabs { display: none; }
+@media (max-width: 760px) {
+  .schedule-card { padding: 18px; border-radius: 32px; }
+  .schedule-card .day-tabs { display: flex; margin-bottom: 20px; }
+  .schedule-days { display: block; }
+  .schedule-day { display: none; }
+  .schedule-day.is-active { display: block; }
+  .schedule-heading { margin-bottom: 28px; }
+}
+
+.about-section > .about-title { grid-column: 1 / -1; margin: 0; text-align: center; }
+
+.schedule-card .schedule-note { margin-top: 24px; text-align: center; font-size: 15px; }
+
+.memory-controls button:last-child { background: var(--ink); color: var(--surface); }
+.memory-controls span { min-width: 4ch; text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .meadow-site:not(.motion-paused) .memory-grid figure { animation: pin-photo 280ms ease-out; }
+}
+@keyframes pin-photo {
+  from { opacity: 0; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+.memory-board .memory-controls { position: absolute; left: 18%; right: 18%; bottom: 17%; margin: 0; }
+@media (min-width: 641px) and (max-width: 850px) {
+  .memory-grid { top: 27%; }
+  .meadow-site .memory-grid figcaption { font-size: 11px; padding: 4px; }
+  .memory-board .memory-controls { bottom: 15%; }
+  .memory-controls button { width: 36px; height: 36px; }
+}
+@media (max-width: 640px) {
+  .memory-grid { inset: 23% 19% 30%; }
+  .memory-board .memory-controls { bottom: 19%; }
+}
+@media (max-width: 640px) {
+  .memory-board { aspect-ratio: .86; }
+  .memory-grid { inset: 20% 19% 30%; align-items: start; }
 }
