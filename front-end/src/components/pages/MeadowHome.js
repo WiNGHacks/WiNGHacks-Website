@@ -388,6 +388,7 @@ export default function MeadowHome() {
             ["About", "about"],
             ["Tracks", "experience"],
             ["Schedule", "schedule"],
+            ["Sponsors", "sponsors"],
             ["Our team", "team"],
             ["FAQ", "faq"],
           ].map(([label, id]) => (
@@ -622,19 +623,34 @@ export default function MeadowHome() {
             <p className="schedule-note">The schedule may change as we get closer to the event.</p>
           </div>
         </section>
-        <section id="community" className="community-section meadow-section">
-          <header className="community-heading">
-            <h2>Wish you were <em>here?</em></h2>
+        <section id="sponsors" className="meadow-section sponsor-section">
+          <h2>
+            Our <em>sponsors.</em>
+          </h2>
+          <p>They helped make this wonderful event possible.</p>
+          <div
+            className="meadow-sponsors meadow-sponsors-coming-soon"
+            aria-live="polite"
+          >
+            <p>Coming soon...</p>
+          </div>
+          <div className="sponsor-callout">
+            <div>
+              <h3>
+                Want to help us <em>pull this off?</em>
+              </h3>
+              <p>
+                Help students spend a weekend learning, building, and making
+                friends.
+              </p>
+            </div>
             <a
-              className="meadow-button"
-              href="https://www.instagram.com/winghacks/"
-              target="_blank"
-              rel="noopener noreferrer"
+              className="meadow-button secondary"
+              href={`${email}?subject=WiNGHacks%20sponsorship`}
             >
-              More on our Instagram @Winghacks
+              Become a sponsor
             </a>
-          </header>
-          <MemoryCarousel />
+          </div>
         </section>
         <section id="team" className="team-section">
           <img
@@ -704,34 +720,19 @@ export default function MeadowHome() {
             </div>
           </div>
         </section>
-        <section id="sponsors" className="meadow-section sponsor-section">
-          <h2>
-            Our <em>sponsors.</em>
-          </h2>
-          <p>They helped make this wonderful event possible.</p>
-          <div
-            className="meadow-sponsors meadow-sponsors-coming-soon"
-            aria-live="polite"
-          >
-            <p>Coming soon...</p>
-          </div>
-          <div className="sponsor-callout">
-            <div>
-              <h3>
-                Want to help us <em>pull this off?</em>
-              </h3>
-              <p>
-                Help students spend a weekend learning, building, and making
-                friends.
-              </p>
-            </div>
+        <section id="community" className="community-section meadow-section">
+          <header className="community-heading">
+            <h2>Wish you were <em>here?</em></h2>
             <a
-              className="meadow-button secondary"
-              href={`${email}?subject=WiNGHacks%20sponsorship`}
+              className="meadow-button"
+              href="https://www.instagram.com/winghacks/"
+              target="_blank"
+              rel="noopener noreferrer"
             >
-              Become a sponsor
+              More on our Instagram @Winghacks
             </a>
-          </div>
+          </header>
+          <MemoryCarousel />
         </section>
         <section id="faq" className="faq-section">
           <div className="meadow-section faq-layout">
