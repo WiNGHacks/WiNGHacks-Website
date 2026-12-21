@@ -491,7 +491,7 @@ export default function MeadowHome() {
           </div>
         </section>
         <section id="about" className="meadow-section about-section">
-          <h2 className="about-title">About WiNGHacks</h2>
+          <h2 className="about-title">About</h2>
           <div className="about-art">
             <div
               ref={aboutFlowerRef}

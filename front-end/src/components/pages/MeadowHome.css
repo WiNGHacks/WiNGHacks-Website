@@ -776,3 +776,14 @@ html { scroll-behavior: smooth; }
   .memory-board { aspect-ratio: .86; }
   .memory-grid { inset: 20% 19% 30%; align-items: start; }
 }
+
+@media (max-width: 640px) {
+  .meadow-hero { row-gap: 22px; }
+  .hero-event { display: contents; }
+  .meadow-site .hero-school { grid-column: 1; grid-row: 1; margin: 0; }
+  .meadow-site h1.hero-title { grid-column: 1; grid-row: 2; }
+  .hero-film { grid-column: 1; grid-row: 3; }
+  .meadow-site .hero-intro { grid-column: 1; grid-row: 4; margin-top: 0; }
+  .hero-details { grid-column: 1; grid-row: 5; margin-top: 0; }
+  .hero-actions { grid-column: 1; grid-row: 6; margin-top: 0; }
+}
