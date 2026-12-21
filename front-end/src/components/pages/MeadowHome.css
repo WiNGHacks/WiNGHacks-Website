@@ -910,3 +910,7 @@ html { scroll-behavior: smooth; }
 
 .meadow-faqs { text-align: left; }
 .meadow-faqs summary span { margin-left: auto; }
+
+/* Transparent parts of the gator artwork must not intercept nearby links. */
+.gator-button img { pointer-events: none; }
+.faq-layout > div > .text-link { position: relative; z-index: 1; }
