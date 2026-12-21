@@ -256,7 +256,7 @@ export default function MeadowHome() {
       document.removeEventListener("pointerdown", closeOutside);
     };
   }, [menu]);
-  const [filter, setFilter] = useState("All");
+  const [filter, setFilter] = useState("Directors");
   const [selected, setSelected] = useState(null);
   const [bloomOrigin, setBloomOrigin] = useState({
     x: 0,
@@ -491,6 +491,7 @@ export default function MeadowHome() {
             </div>
           </div>
         </section>
+        <div className="about-tracks-group">
         <section id="about" className="meadow-section about-section">
           <h2 className="about-title">About</h2>
           <div className="about-art">
@@ -573,6 +574,7 @@ export default function MeadowHome() {
         <section id="experience" className="experience-section">
           <TrackCarousel paused={motionPaused || reduceMotion} />
         </section>
+        </div>
         <section id="schedule" className="meadow-section schedule-section">
           <header className="schedule-heading">
             <h2>Schedule</h2>
@@ -639,10 +641,6 @@ export default function MeadowHome() {
               <h3>
                 Want to help us <em>pull this off?</em>
               </h3>
-              <p>
-                Help students spend a weekend learning, building, and making
-                friends.
-              </p>
             </div>
             <a
               className="meadow-button secondary"

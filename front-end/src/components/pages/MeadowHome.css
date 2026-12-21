@@ -33,7 +33,7 @@ html { scroll-behavior: smooth; }
   --ink: #294c39;
   --muted: #52634a;
   --cream: #f5f5cf;
-  --surface: #fffbed;
+  --surface: #f3ecd8;
   --green: #43683e;
   --peach: #f3b6aa;
   --lavender: #d5c1ec;
@@ -729,7 +729,7 @@ html { scroll-behavior: smooth; }
 .schedule-heading { text-align: center; margin-bottom: 42px; }
 .schedule-heading h2 { margin-bottom: 12px; }
 .meadow-site .schedule-heading p { font-size: clamp(24px, 3vw, 36px); text-wrap: balance; }
-.schedule-card { padding: 30px; border-radius: 44px; background: #e3d9ee70; }
+.schedule-card { padding: 30px; border-radius: 44px; background: #e3d9ee; }
 .schedule-days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .schedule-day { padding: 28px 22px; border: 1px solid #798c6340; border-radius: 28px; background: #fffbed; }
 .schedule-day:nth-child(2) { background: #edf1d8; }
@@ -786,4 +786,119 @@ html { scroll-behavior: smooth; }
   .meadow-site .hero-intro { grid-column: 1; grid-row: 4; margin-top: 0; }
   .hero-details { grid-column: 1; grid-row: 5; margin-top: 0; }
   .hero-actions { grid-column: 1; grid-row: 6; margin-top: 0; }
+}
+
+/* Keep the garden compact while leaving each flower easy to select. */
+.flower-field { gap: 14px; padding-bottom: 20px; }
+.flower-person { flex-basis: 150px; width: 150px; max-width: 150px; padding: 6px; }
+.flower-person:nth-child(even) { translate: 0 10px; }
+.flower-person span { padding: 5px 10px; font-size: 13px; }
+.team-section .meadow-section { padding-top: 72px; padding-bottom: 210px; }
+@media (max-width: 640px) {
+  .flower-field { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 4px; }
+  .flower-person { width: 100%; max-width: 150px; padding: 2px; min-width: 0; }
+  .flower-person span { max-width: 100%; padding: 5px 6px; font-size: 11px; overflow-wrap: anywhere; }
+  .team-section .meadow-section { padding-top: 48px; padding-bottom: 170px; }
+}
+
+@media (max-width: 640px) {
+  .meadow-site main { text-align: center; }
+  .hero-details { justify-content: center; }
+  .hero-detail { border-left: 0; padding-left: 0; }
+  .section-heading { align-items: center; text-align: center; }
+  .sponsor-callout { align-items: center; }
+  .garden-filters { justify-content: safe center; }
+  .flower-field { display: flex; justify-content: center; }
+  .flower-person { flex: 0 0 calc((100% - 8px) / 3); }
+  .about-facts > div { justify-content: center; }
+  .gator-button { margin-inline: auto; }
+  .meadow-site .gator-greeting { margin-inline: auto; }
+  .meadow-faqs summary { justify-content: center; }
+  .schedule-day .journey-stop { grid-template-columns: max-content minmax(0, 1fr); text-align: left; }
+  .meadow-header nav a { text-align: center; }
+}
+
+@media (max-width: 640px) {
+  .meadow-site .hero-intro { text-align: left; }
+  .hero-details { justify-content: flex-start; text-align: left; }
+  .hero-detail { border-left: 2px solid #b4bd8d; padding-left: 14px; }
+}
+
+.community-section {
+  position: relative;
+  width: 100%;
+  max-width: 1600px;
+  margin-top: -64px;
+  padding-top: 136px;
+  border-radius: 64px 64px 0 0;
+  background: var(--cream);
+}
+@media (max-width: 640px) {
+  .community-section {
+    margin-top: -32px;
+    padding-top: 72px;
+    border-radius: 32px 32px 0 0;
+  }
+}
+
+.about-section {
+  background: var(--surface);
+  border-radius: 64px;
+  margin-bottom: 64px;
+}
+@media (max-width: 640px) {
+  .about-section {
+    border-radius: 32px;
+    padding-top: 48px;
+    margin-bottom: 40px;
+  }
+}
+
+.about-tracks-group { background: var(--surface); border-radius: 64px 64px 0 0; }
+@media (max-width: 640px) {
+  .about-tracks-group { border-radius: 32px 32px 0 0; }
+}
+
+.sponsor-section {
+  width: 100%;
+  padding-inline: max(48px, calc((100% - 1144px) / 2));
+  background: var(--surface);
+  border-radius: 64px 64px 0 0;
+  position: relative;
+  margin-top: -64px;
+  margin-bottom: 0;
+  padding-bottom: 174px;
+}
+@media (max-width: 640px) {
+  .sponsor-section {
+    padding-inline: 24px;
+    border-radius: 32px 32px 0 0;
+    margin-top: -32px;
+    margin-bottom: 0;
+    padding-bottom: 104px;
+  }
+}
+
+.schedule-section {
+  width: 100%;
+  padding-inline: max(48px, calc((100% - 1144px) / 2));
+  padding-bottom: 180px;
+  border-radius: 64px 64px 0 0;
+  background: #f5edcf url("../pictures/meadow/sponsor-garden.webp") center bottom / cover no-repeat;
+}
+@media (max-width: 640px) {
+  .schedule-section {
+    padding-inline: 24px;
+    padding-bottom: 130px;
+    border-radius: 32px 32px 0 0;
+    background-size: auto 100%;
+  }
+}
+
+
+/* Let each rounded section meet the preceding background without a page-colored strip. */
+.sponsor-section + .team-section { margin-top: -64px; }
+.community-section { max-width: none; }
+@media (max-width: 640px) {
+  .sponsor-section + .team-section { margin-top: -32px; }
 }
