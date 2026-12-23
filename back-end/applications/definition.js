@@ -8,6 +8,7 @@ const fields = [
   ['lastName', 'Personal information', 'Last name', 'text', 100, true],
   ['pronouns', 'Personal information', 'Pronouns (optional)', 'text', 200, false],
   ['country', 'Personal information', 'Country', 'select', 100, true, countries],
+  ['city', 'Personal information', 'City', 'text', 200, true],
   ['phone', 'Personal information', 'Phone number', 'tel', 40, true],
   ['genderIdentity', 'Personal information', 'Gender identity', 'select', 100, true, ['Female', 'Male', 'Non binary', 'Genderfluid', 'Transgender', 'I do not want to disclose', 'Other']],
   ['raceEthnicity', 'Personal information', 'Race / ethnicity (select all that apply, optional)', 'multiselect', 100, false, ['American Indian / Alaskan Native', 'Asian / Pacific Islander', 'Black / African American', 'Hispanic / Latino', 'Middle Eastern / North African', 'White / Caucasian']],
@@ -51,7 +52,7 @@ const indexes = [
   { key: { season: 1, clerkUserId: 1 }, name: 'one_application_per_user_season', unique: true },
   { key: { season: 1, deletedAt: 1, state: 1, reviewStatus: 1, submittedAt: -1 }, name: 'review_queue' },
 ];
-const retiredTextFields = { preferredName: 100, pronounsOther: 200, discord: 200, city: 200, graduationYear: 4, resumeUrl: 1000, portfolioUrl: 1000, collaboration: 2500 };
+const retiredTextFields = { preferredName: 100, pronounsOther: 200, discord: 200, graduationYear: 4, resumeUrl: 1000, portfolioUrl: 1000, collaboration: 2500 };
 const retiredAgreements = ['accurate', 'reviewConsent', 'sponsorConsent'];
 const answerProperties = Object.fromEntries(fields.map(f => [f.key, f.type === 'checkbox' ? { bsonType: 'bool' } : f.type === 'multiselect' ? { anyOf: [{ bsonType: 'array', maxItems: f.options.length, uniqueItems: true, items: { enum: f.options } }, { bsonType: 'string', maxLength: f.maxLength }] } : { bsonType: 'string', maxLength: f.maxLength }]));
 // Preserve historical answers without presenting the retired question.

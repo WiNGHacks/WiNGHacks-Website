@@ -60,7 +60,7 @@ test('Other descriptions are required only when selected and can autosave empty 
 });
 
 test('application matches last year questions while historical extra answers remain compatible', () => {
-  for (const key of ['preferredName', 'discord', 'city', 'graduationYear', 'resumeUrl', 'portfolioUrl', 'collaboration']) {
+  for (const key of ['preferredName', 'discord', 'graduationYear', 'resumeUrl', 'portfolioUrl', 'collaboration']) {
     assert.equal(fields.some(field => field.key === key), false);
     assert.equal(validateAnswers({ [key]: '2027' })[key], undefined);
   }
@@ -68,4 +68,18 @@ test('application matches last year questions while historical extra answers rem
   assert.equal(fields.find(field => field.key === 'genderIdentity').required, true);
   assert.equal(fields.find(field => field.key === 'degree').required, false);
   assert.equal(fields.find(field => field.key === 'referralSource').required, false);
+});
+
+test('city is active and required for submission while incomplete drafts remain valid', () => {
+  const city = fields.find(field => field.key === 'city');
+  assert.equal(city.required, true);
+  assert.equal(city.type, 'text');
+  assert.equal(city.maxLength, 200);
+  assert.equal(validateAnswers({}, true).city, 'Required.');
+  assert.equal(validateAnswers({ city: '   ' }, true).city, 'Required.');
+  assert.equal(validateAnswers({ city: 'Gainesville, Florida' }, true).city, undefined);
+  assert.equal(validateAnswers({ city: 'Toronto, Ontario' }, true).city, undefined);
+  assert.equal(validateAnswers({}).city, undefined);
+  assert.ok(validateAnswers({ city: 'x'.repeat(201) }).city);
+  assert.deepEqual(validator.$jsonSchema.properties.answers.properties.city, { bsonType: 'string', maxLength: 200 });
 });
