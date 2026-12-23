@@ -126,3 +126,11 @@ test('attendance filters and CSV use the accepted profile response', async () =>
   const csv = await request('/admin/export?attendance=yes', 'GET', undefined, 'admin');
   assert.equal(csv.status, 200); assert.ok(csv.data.includes(user.email));
 });
+
+test('only administrators can fetch aggregate analytics', async () => {
+  assert.equal((await request('/admin/analytics')).status, 403);
+  const result = await request('/admin/analytics', 'GET', undefined, 'admin');
+  assert.equal(result.status, 200);
+  assert.equal(result.data.season, season);
+  assert.equal(JSON.stringify(result.data).includes(user.email), false);
+});

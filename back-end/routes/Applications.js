@@ -149,6 +149,10 @@ function createApplicationRouter({ db = () => mongoose.connection.db, authentica
     const attendance = new Map(profiles.map(profile => [String(profile._id), profile.acceptedRSVP]));
     res.json({ items: items.map(d => ({ ...publicApplication(d, true), acceptedRSVP: attendance.get(String(d.profileId)) || 'n/a' })), total, page, pageSize: 25 });
   }));
+  router.get('/admin/analytics', wrap(async (_req, res) => {
+    const stats = require('../middleware/timing').snapshot();
+    res.set('Cache-Control', 'private, no-store').json(await require('../applications/analytics').analytics(db(), season, stats));
+  }));
   router.get('/admin/export', wrap(async (req, res) => {
     const docs = await apps().find(filters(req), { projection: { 'resume.data': 0, audit: 0, submissionSnapshot: 0 } }).sort({ submittedAt: 1 }).limit(10000).toArray();
     const cell = v => { let s = String(v ?? ''); if (/^[\s]*[=+@-]/.test(s) || /^[\t\r\n]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };

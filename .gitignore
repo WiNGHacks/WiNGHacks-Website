@@ -3,7 +3,8 @@
 # Database backups contain personal data and legacy password hashes.
 /backups/
 # Generated image source files; finalized assets live in the frontend.
-/output/
+/output/*
+!/output/README.md
 # Local AI/design-tool configuration and generated audit artifacts.
 /.gemini/
 /.impeccable/

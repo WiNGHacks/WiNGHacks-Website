@@ -9,6 +9,7 @@ import {
   FiClock,
   FiCheck,
   FiRefreshCw,
+  FiBarChart2,
   FiClipboard,
 } from "react-icons/fi";
 import { useSession } from "../../auth/SessionProvider";
@@ -19,6 +20,8 @@ import PortalLocation from "./PortalLocation";
 import flower from "../../pictures/meadow/about-flower-bloom.webp";
 import "../MeadowHome.css";
 import "./UserPortal.css";
+
+const Analytics = React.lazy(() => import("../../applications/Analytics"));
 
 const states = {
   "Not Applied": {
@@ -279,7 +282,12 @@ function PortalPanel({ active, children }) {
 }
 
 export default function UserPortal() {
-  const { user: sessionUser, api, signOut } = useSession();
+  const session = useSession();
+  return <PortalWorkspace session={session} />;
+}
+
+export function PortalWorkspace({ session, demo = false }) {
+  const { user: sessionUser, api, signOut } = session;
   const [user, setUser] = useState(sessionUser);
   const [params, setParams] = useSearchParams();
   const [refreshing, setRefreshing] = useState(false);
@@ -289,7 +297,7 @@ export default function UserPortal() {
     setUser(sessionUser);
   }, [sessionUser]);
   if (!user) return null;
-  const active = ["application", "review"].includes(params.get("tab"))
+  const active = ["application", "review", "analytics"].includes(params.get("tab"))
     ? params.get("tab")
     : "information";
   const isAdmin = sessionUser?.admin === true;
@@ -369,6 +377,7 @@ export default function UserPortal() {
               <span>Review (Admin)</span>
             </Link>
           )}
+          {isAdmin && <Link to="/portal?tab=analytics" aria-current={active === "analytics" ? "page" : undefined}><FiBarChart2 aria-hidden="true" /><span>Analytics</span></Link>}
         </nav>
         <div className="portal-sidebar-bottom">
           <Link to="/" className="portal-back">
@@ -402,7 +411,7 @@ export default function UserPortal() {
           key={`application-${sessionUser?.clerkUserId}`}
           active={active === "application"}
         >
-          <Application
+          {demo ? <p>Application editing is disabled in this preview.</p> : <Application
             user={user}
             state={state}
             refresh={refresh}
@@ -411,25 +420,32 @@ export default function UserPortal() {
             onRSVP={(acceptedRSVP) =>
               setUser((current) => ({ ...current, acceptedRSVP }))
             }
-          />
+          />}
         </PortalPanel>
         {isAdmin ? (
           <PortalPanel
             key={`review-${sessionUser.clerkUserId}`}
             active={active === "review"}
           >
-            <AdminApplications />
+            {demo ? <p>Application review is disabled in this preview.</p> : <AdminApplications />}
           </PortalPanel>
         ) : (
-          active === "review" && (
+          ["review", "analytics"].includes(active) && (
             <section className="portal-card" role="alert">
               <h1>Organizer access only</h1>
-              <p>You do not have permission to review applications.</p>
+              <p>{active === "analytics" ? "You do not have permission to view analytics." : "You do not have permission to review applications."}</p>
               <Link className="portal-button" to="/portal">
                 Return to information
               </Link>
             </section>
           )
+        )}
+        {isAdmin && (
+          <PortalPanel key={`analytics-${sessionUser.clerkUserId}`} active={active === "analytics"}>
+            <React.Suspense fallback={<p>Loading analytics…</p>}>
+              <Analytics api={api} active={active === "analytics"} demo={demo} />
+            </React.Suspense>
+          </PortalPanel>
         )}
       </main>
     </div>

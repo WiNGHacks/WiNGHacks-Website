@@ -87,3 +87,11 @@ test.each([
     expect(container.querySelector('[aria-label="Application status"]').textContent).toContain(applicationState(user).label);
   }
 });
+
+test('analytics is inaccessible to non-admins even with a direct tab link', () => {
+  const api = {get: jest.fn()};
+  render(profile, '/portal?tab=analytics', api);
+  expect(container.querySelector('nav a[href*="analytics"]')).toBeNull();
+  expect(container.querySelector('[role="alert"]').textContent).toContain('Organizer access only');
+  expect(api.get).not.toHaveBeenCalled();
+});

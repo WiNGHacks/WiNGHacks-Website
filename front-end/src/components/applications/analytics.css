@@ -1,0 +1,294 @@
+.wa {
+  color: #203e30;
+  container-type: inline-size;
+  font:
+    14px/1.45 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.wa * {
+  box-sizing: border-box;
+}
+.wa header > div,
+.wa-row,
+.wa nav,
+.wa button,
+.wa a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wa header > div,
+.wa-row {
+  justify-content: space-between;
+}
+.wa button,
+.wa a,
+.wa select {
+  color: #45634e;
+  font-size: 14px;
+  font-family: inherit;
+  font-weight: 600;
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-radius: 12px;
+  padding: 11px 14px;
+  text-decoration: none;
+  transition: background 0.18s;
+}
+.wa button:hover,
+.wa a:hover,
+.wa select,
+.wa-switch,
+.wa nav button[aria-pressed="true"] {
+  background: #e5eddd;
+  color: #244a32;
+}
+.wa svg {
+  font-size: 17px;
+}
+.wa-seed {
+  background: #fff0cd;
+  color: #735027;
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+.wa-body {
+  padding: 34px 0 60px;
+}
+.wa-title,
+.wa-filter {
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.portal-main .wa h1,
+.portal-main .wa h2 {
+  font-family: inherit;
+  margin: 0;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.portal-main .wa h1 {
+  font-size: clamp(26px, 3vw, 36px);
+}
+.portal-main .wa h1 span {
+  color: #617962;
+  font-weight: 400;
+}
+.portal-main .wa h2 {
+  font-size: 19px;
+}
+.wa small,
+.portal-main .wa p {
+  font-size: 13px;
+  color: #516653;
+}
+.wa article > small {
+  display: block;
+  margin-top: 6px;
+}
+.wa-cards,
+.wa-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.wa-cards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 18px;
+}
+.wa-cards > div,
+.wa article {
+  position: relative;
+  min-width: 0;
+  border-radius: 22px;
+  padding: 24px;
+}
+.wa-cards > div {
+  background: #dceacb;
+}
+.wa-cards > div:nth-child(2) {
+  background: #e9e1f6;
+}
+.wa-cards > div:nth-child(3) {
+  background: #f9e6bc;
+}
+.wa-cards > div:nth-child(4) {
+  background: #f8dbce;
+}
+.wa-cards strong,
+.wa-ring strong {
+  display: block;
+  font-size: 44px;
+  letter-spacing: -0.04em;
+  line-height: 1.35;
+}
+.wa article {
+  background: #fffefb;
+  border: 1px solid #dee5d8;
+  box-shadow: 0 4px 12px #294c3905;
+}
+.wa-wide {
+  grid-column: span 2;
+}
+.wa-switch {
+  display: flex;
+  padding: 3px;
+  border-radius: 12px;
+}
+.wa article button {
+  font-size: 12px;
+  padding: 7px 10px;
+  white-space: nowrap;
+}
+.wa-switch button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 3px #294c3921;
+}
+.wa .recharts-surface {
+  font-size: 12px;
+}
+.wa-ring {
+  height: 180px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+.wa-ring > div {
+  grid-area: 1/1;
+}
+.wa-ring strong {
+  font-size: 28px;
+}
+.wa-key {
+  margin-top: 7px;
+}
+.wa-key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 10px;
+  border-radius: 50%;
+}
+.wa b small {
+  display: inline-block;
+  width: 44px;
+  text-align: right;
+  font-weight: 400;
+}
+.wa-rank,
+.wa-stat {
+  margin-top: 17px;
+}
+.wa-rank span {
+  overflow-wrap: anywhere;
+}
+.wa-rank b {
+  white-space: nowrap;
+}
+.wa-rank > div + div {
+  margin-top: 6px;
+  background: #edf1e9;
+  height: 7px;
+  border-radius: 8px;
+}
+.wa-rank > div + div > div {
+  background: #649875;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.3s;
+}
+.wa-stat {
+  border-top: 1px solid #e6eadd;
+  padding-top: 13px;
+}
+.wa-stat strong {
+  font-size: 19px;
+}
+.wa select {
+  margin-left: 8px;
+}
+@container (max-width: 880px) {
+  .wa-grid,
+  .wa-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wa nav {
+    gap: 0;
+  }
+  .wa nav button {
+    padding: 10px;
+  }
+}
+@container (max-width: 760px) {
+  .wa header > div {
+    flex-wrap: wrap;
+    padding: 14px 0 10px;
+  }
+  .wa nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .wa nav button {
+    font-size: 13px;
+    padding: 10px 7px;
+    gap: 5px;
+  }
+  .wa-body {
+    padding-top: 24px;
+  }
+  .wa-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wa-wide {
+    grid-column: auto;
+  }
+  .wa article {
+    padding: 18px;
+  }
+  .portal-main .wa h2 {
+    font-size: 17px;
+  }
+  .wa-title button {
+    padding: 4px 0;
+  }
+  .wa-title,
+  .wa-cards {
+    margin-bottom: 14px;
+  }
+  .wa-cards,
+  .wa-grid {
+    gap: 12px;
+  }
+  .wa-cards > div {
+    padding: 14px;
+  }
+  .wa-cards strong {
+    font-size: 33px;
+  }
+  .wa-cards small {
+    font-size: 12px;
+  }
+  .wa select {
+    margin: 4px;
+  }
+}
+@container (max-width: 390px) {
+  .wa nav svg {
+    display: none;
+  }
+  .wa-wide > .wa-row {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wa * {
+    transition: none !important;
+  }
+}
