@@ -51,7 +51,7 @@ function Ranking({ title, rows, total, note }) {
         )}
       </div>
       {note && <small>{note}</small>}
-      {!rows.length && <p>No groups with five or more responses.</p>}
+      {!rows.length && <p>None</p>}
       {rows.slice(0, expanded ? undefined : 5).map(({ name, count }) => (
         <div className="wa-rank" key={name}>
           <div className="wa-row">
