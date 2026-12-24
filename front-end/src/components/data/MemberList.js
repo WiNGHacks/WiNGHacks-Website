@@ -1,3 +1,4 @@
+import Abigail_Zeng_pic from "../pictures/profile_pics/sponsorship/Abigail_Zeng.webp";
 import Grace_Cavarretta_pic from "../pictures/profile_pics/directors/Grace_Cavarretta.webp";
 import Lu_Ighodalo_pic from "../pictures/profile_pics/tech/Lu_Ighodalo.webp";
 import Helen_Zhang_pic from "../pictures/profile_pics/sponsorship/Helen_Zhang.webp";
@@ -290,8 +291,8 @@ export const MemberList = [
   },
    {
     id: "30",
-    name: "Abigail Zheng",
-    profile_pic: placeholderProfile,
+    name: "Abigail Zeng",
+    profile_pic: Abigail_Zeng_pic,
     linkedIn: "",
     major: "",
     committee_position: "Sponsorship Committee Member",
