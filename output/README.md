@@ -1,15 +1,17 @@
 # Test portal request timings locally
 
-Run each command from the website repo root unless the step says otherwise. This walkthrough assumes your local Clerk and development database settings are already configured, and uses `jq` to export the logs.
+Paste each command from any directory inside the website repo, including `back-end/`. Each command finds the repo root automatically. This walkthrough assumes your local Clerk and development database settings are already configured, and uses `jq` to export the logs.
 
 ## 1. Start the backend with timing logs
 
 In terminal 1, stop any previous backend with Ctrl+C. Start a fresh run on port 8081.
 
 ```sh
-mkdir -p output
-(cd back-end && PERFORMANCE_LOGS=true node scripts/start-local.js) 2>&1 \
-  | tee output/wing-request-timing.log
+(
+  cd "$(git rev-parse --show-toplevel)" || exit 1
+  (cd back-end && PERFORMANCE_LOGS=true node scripts/start-local.js) 2>&1 \
+    | tee output/wing-request-timing.log
+)
 ```
 
 Leave this terminal running. Wait for the server to report that it is listening. Each new run replaces the previous raw log and starts with an empty dashboard timing buffer.
@@ -19,7 +21,7 @@ Leave this terminal running. Wait for the server to report that it is listening.
 In terminal 2, stop any older frontend or sample preview occupying port 3000, then run:
 
 ```sh
-npm --prefix front-end start
+npm --prefix "$(git rev-parse --show-toplevel)/front-end" start
 ```
 
 Leave this terminal running as well.
@@ -33,26 +35,29 @@ Leave this terminal running as well.
 
 ## 4. Export the TSV
 
-In terminal 3, from the repo root, run:
+In terminal 3, run:
 
 ```sh
-{
-  printf 'method\troute\tstatus\ttotalMs\n'
-  jq -Rr '
-    fromjson?
-    | select(.event == "request_timing")
-    | [.method, .route, .status, .totalMs]
-    | @tsv
-  ' output/wing-request-timing.log
-} > output/request-timing.tsv
+(
+  cd "$(git rev-parse --show-toplevel)" || exit 1
+  {
+    printf 'method\troute\tstatus\ttotalMs\n'
+    jq -Rr '
+      fromjson?
+      | select(.event == "request_timing")
+      | [.method, .route, .status, .totalMs]
+      | @tsv
+    ' output/wing-request-timing.log
+  } > output/request-timing.tsv
 
-head output/request-timing.tsv
+  head output/request-timing.tsv
+)
 ```
 
 Open [request-timing.tsv](request-timing.tsv) in your editor or spreadsheet. If you see only the header, check whether [the raw log](wing-request-timing.log) has timing entries:
 
 ```sh
-grep '"event":"request_timing"' output/wing-request-timing.log | head
+grep '"event":"request_timing"' "$(git rev-parse --show-toplevel)/output/wing-request-timing.log" | head
 ```
 
 If there are none, confirm that terminal 1 is running the logging command and check the browser's Network panel for completed requests to port 8081.

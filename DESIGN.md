@@ -18,6 +18,10 @@ colors:
   border-line: "rgba(41, 76, 57, 0.15)"
   ink: "#203628"
 typography:
+  brand-emphasis:
+    fontFamily: "MeadowItalic, MeadowSans, sans-serif"
+    fontStyle: italic
+    fontWeight: 400
   display:
     fontFamily: "MeadowBubble, sans-serif"
     fontSize: "clamp(36px, 4.5vw, 64px)"
@@ -128,6 +132,7 @@ The WiNGHacks palette is inspired by a sunny wildflower meadow surrounded by a p
 
 **Display Font:** `MeadowBubble` (custom bubbly bold display face)  
 **Brand Headline Font:** `MeadowFriendly` / `MeadowSans` (`SourGummy-Variable.ttf`)  
+**Brand Italic Font:** `MeadowItalic` (`SourGummy-Italic-Variable.ttf`), the italic companion to MeadowSans, for short emphasis, captions, greetings, and public-site footer copy. Keep functional forms and admin tables in the system font stack.
 **Functional Body & Form Font:** `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`
 
 **Character:** Playful, rounded, and celebratory in headlines; clear, neutral, and effortlessly legible in forms, reviews, and data tables.
