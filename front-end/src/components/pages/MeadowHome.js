@@ -484,9 +484,9 @@ export default function MeadowHome() {
               </a>
               <a
                 className="hero-button hero-button-secondary"
-                href={`${email}?subject=WiNGHacks%20volunteering`}
+                href="https://docs.google.com/forms/d/e/1FAIpQLSfhVHtYLxs3ReZ3kwwwQYiP-gW4a4-n0xCzgAahWbv_nKJNww/viewform"
               >
-                Sign up to Volunteer
+                Apply to Mentor
               </a>
             </div>
           </div>
