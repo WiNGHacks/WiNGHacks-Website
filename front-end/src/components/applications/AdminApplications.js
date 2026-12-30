@@ -333,16 +333,16 @@ function ApplicationDetail({ initial, config, api, user, onClose, onSaved }) {
             {doc.submittedAt ? (
               <>
                 <time dateTime={doc.submittedAt}>
+                  {new Date(doc.submittedAt).toLocaleTimeString([], {
+                    hour: "numeric",
+                    minute: "2-digit",
+                  })}
+                </time>
+                <span>
                   {new Date(doc.submittedAt).toLocaleDateString([], {
                     month: "long",
                     day: "numeric",
                     year: "numeric",
-                  })}
-                </time>
-                <span>
-                  {new Date(doc.submittedAt).toLocaleTimeString([], {
-                    hour: "numeric",
-                    minute: "2-digit",
                   })}
                 </span>
               </>
@@ -1065,13 +1065,22 @@ function AdminWorkspace() {
                       </td>
                       <td>{doc.reviewStatus !== 'accepted' ? '—' : doc.acceptedRSVP === 'yes' ? 'Confirmed' : doc.acceptedRSVP === 'no' ? 'Declined' : 'Awaiting response'}</td>
                       <td>
-                        {doc.submittedAt
-                          ? new Date(doc.submittedAt).toLocaleDateString([], {
+                        {doc.submittedAt ? (
+                          <time dateTime={doc.submittedAt}>
+                            {new Date(doc.submittedAt).toLocaleTimeString([], {
+                              hour: "numeric",
+                              minute: "2-digit",
+                            })}
+                            {" · "}
+                            {new Date(doc.submittedAt).toLocaleDateString([], {
                               month: "short",
                               day: "numeric",
                               year: "numeric",
-                            })
-                          : "Draft"}
+                            })}
+                          </time>
+                        ) : (
+                          "Draft"
+                        )}
                       </td>
                       <td>
                         <button
